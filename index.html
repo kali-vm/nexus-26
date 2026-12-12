@@ -7,7 +7,7 @@
   <meta name="description" content="Event Pro — Collegiate hackathon & symposium management portal with unique ID login, live event tracking, and QR entry passes." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Event Pro | Hackathon & Symposium Portal" />
-  <meta property="og:description" content="Compete for a ₹1,00,000 prize pool across live hackathons and coding sprints." />
+  <meta property="og:description" content="Compete across live hackathons and coding sprints with instant verified QR passes." />
   <meta name="theme-color" content="#059669" />
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%23059669'/><stop offset='100%25' stop-color='%230284c7'/></linearGradient></defs><rect width='64' height='64' rx='16' fill='url(%23g)'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='28'>EP</text></svg>" />
@@ -254,14 +254,14 @@
 
     <section id="prizes" class="section-pad container">
       <div class="section-head">
-        <h2>₹1,00,000 Prize Pool</h2>
+        <h2 id="prizeTotalHeading">₹1,00,000 Prize Pool</h2>
         <p>Cash rewards, direct internship interviews, and cloud developer perks for top-performing teams.</p>
       </div>
       <div class="grid-3">
         <div class="card prize-card blue-tint">
           <div class="prize-tier">Runner Up • 2nd Place</div>
-          <div class="prize-amount">₹30,000</div>
-          <ul class="prize-perks">
+          <div class="prize-amount" id="prize2ndVal">₹30,000</div>
+          <ul class="prize-perks" id="perks2ndList">
             <li>Cash Prize + Silver Trophy</li>
             <li>$250 Cloud Hosting Credits</li>
             <li>Merit Certificate & Swag Kit</li>
@@ -269,8 +269,8 @@
         </div>
         <div class="card prize-card featured">
           <div class="prize-tier">Grand Champion • 1st Place</div>
-          <div class="prize-amount">₹50,000</div>
-          <ul class="prize-perks">
+          <div class="prize-amount" id="prize1stVal">₹50,000</div>
+          <ul class="prize-perks" id="perks1stList">
             <li>Cash Prize + Champion Trophy</li>
             <li>Fast-Track Tech Internship Interviews</li>
             <li>$500 Cloud Credits & Pro Swag</li>
@@ -278,8 +278,8 @@
         </div>
         <div class="card prize-card blue-tint">
           <div class="prize-tier">Second Runner Up • 3rd</div>
-          <div class="prize-amount">₹20,000</div>
-          <ul class="prize-perks">
+          <div class="prize-amount" id="prize3rdVal">₹20,000</div>
+          <ul class="prize-perks" id="perks3rdList">
             <li>Cash Prize + Bronze Trophy</li>
             <li>$100 Cloud Hosting Credits</li>
             <li>Merit Certificate & Swag Kit</li>
@@ -385,6 +385,14 @@
 
     let targetTimestamp = null;
 
+    function renderPerksList(elementId, csvText) {
+      if (!csvText) return;
+      const items = csvText.split(',').map(s => s.trim()).filter(Boolean);
+      if (items.length) {
+        document.getElementById(elementId).innerHTML = items.map(item => `<li>${item}</li>`).join('');
+      }
+    }
+
     async function initSiteSettings() {
       const { data } = await supabaseClient
         .from('settings')
@@ -392,10 +400,19 @@
         .eq('id', 'main_config')
         .single();
 
-      if (data && data.banner_text) {
-        const banner = document.getElementById('liveBanner');
-        banner.textContent = '📢 ' + data.banner_text;
-        banner.style.display = 'block';
+      if (data) {
+        if (data.banner_text) {
+          const banner = document.getElementById('liveBanner');
+          banner.textContent = '📢 ' + data.banner_text;
+          banner.style.display = 'block';
+        }
+        if (data.prize_total) document.getElementById('prizeTotalHeading').textContent = data.prize_total;
+        if (data.prize_1st) document.getElementById('prize1stVal').textContent = data.prize_1st;
+        if (data.prize_2nd) document.getElementById('prize2ndVal').textContent = data.prize_2nd;
+        if (data.prize_3rd) document.getElementById('prize3rdVal').textContent = data.prize_3rd;
+        if (data.perks_1st) renderPerksList('perks1stList', data.perks_1st);
+        if (data.perks_2nd) renderPerksList('perks2ndList', data.perks_2nd);
+        if (data.perks_3rd) renderPerksList('perks3rdList', data.perks_3rd);
       }
 
       if (data && data.countdown_target) {
