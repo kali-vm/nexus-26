@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Portal | Event Pro</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%23059669'/><stop offset='100%25' stop-color='%230284c7'/></linearGradient></defs><rect width='64' height='64' rx='16' fill='url(%23g)'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='28'>EP</text></svg>" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.2), transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(14, 165, 233, 0.22), transparent 45%),
+        #f3f8fc;
+    }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    header {
+      background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle); position: sticky; top: 0; z-index: 100;
+    }
+    .nav-wrap { display: flex; justify-content: space-between; align-items: center; height: 70px; }
+    .logo { font-weight: 800; font-size: 1.4rem; text-decoration: none; color: #0f172a; }
+    .logo span {
+      background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .btn {
+      background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+      color: #fff; border: none; padding: 11px 20px; border-radius: 12px;
+      font-weight: 700; cursor: pointer; font-size: 0.92rem; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(15, 23, 42, 0.14);
+      color: #0f172a;
+    }
+
+    /* Auth Card */
+    .auth-wrap { max-width: 440px; margin: 56px auto; }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(18px);
+      border: 1px solid #fff; border-radius: 24px; padding: 32px 28px;
+      box-shadow: var(--shadow-glass);
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 24px; background: #eef4f8; padding: 5px; border-radius: 12px; }
+    .tab {
+      flex: 1; padding: 9px; border: none; border-radius: 9px; background: transparent;
+      font-weight: 700; font-size: 0.85rem; color: var(--text-muted); cursor: pointer;
+    }
+    .tab.active { background: #fff; color: #0f172a; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .form-group input {
+      width: 100%; padding: 11px 14px; border-radius: 11px;
+      background: #fff; border: 1px solid rgba(15, 23, 42, 0.14);
+      color: #0f172a; font-size: 16px; outline: none;
+    }
+    .form-group input:focus { border-color: var(--accent-blue); }
+
+    .id-banner {
+      background: var(--accent-green-soft); border: 1.5px dashed var(--accent-green);
+      border-radius: 14px; padding: 16px; text-align: center; margin-bottom: 18px; display: none;
+    }
+    .id-banner strong {
+      display: block; font-family: 'JetBrains Mono', monospace; font-size: 1.4rem;
+      color: #047857; margin: 4px 0;
+    }
+
+    /* Student Dashboard */
+    .dash-wrap { padding: 40px 0 80px; display: none; }
+    .profile-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+      margin-bottom: 28px;
+    }
+    .id-chip {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 700;
+      background: var(--accent-blue-soft); color: var(--accent-blue);
+      padding: 5px 12px; border-radius: 99px;
+    }
+    .app-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .status-pill {
+      display: inline-block; padding: 4px 12px; border-radius: 99px; font-size: 0.78rem; font-weight: 800;
+      text-transform: uppercase;
+    }
+    .st-pending { background: rgba(245, 158, 11, 0.15); color: #b45309; }
+    .st-approved { background: var(--accent-green-soft); color: #047857; }
+    .st-rejected { background: var(--admin-red-soft); color: var(--admin-red); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-wrap">
+      <a href="index.html" class="logo">Event <span>Pro</span></a>
+      <div style="display: flex; gap: 10px;">
+        <a href="index.html" class="btn btn-outline">← Event Portal</a>
+        <button id="logoutBtn" class="btn btn-outline" style="display: none;" onclick="logoutStudent()">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Auth Section -->
+    <div class="auth-wrap" id="authSection">
+      <div class="glass-card">
+        <div class="tabs">
+          <button class="tab active" onclick="switchAuthTab('login', this)">Student Login</button>
+          <button class="tab" onclick="switchAuthTab('signup', this)">Get Unique ID</button>
+          <button class="tab" onclick="switchAuthTab('reset', this)">Reset Pass</button>
+        </div>
+
+        <div class="id-banner" id="newIdBanner">
+          <span style="font-size: 0.8rem; color: #065f46; font-weight: 700;">SAVE YOUR UNIQUE LOGIN ID</span>
+          <strong id="generatedStuId">STU-0000</strong>
+          <span style="font-size: 0.78rem; color: var(--text-muted);">You must enter this ID + Email + Password to log in.</span>
+        </div>
+
+        <!-- Login Form (Requires Unique ID + Email + Password) -->
+        <form id="loginForm">
+          <div class="form-group">
+            <label>Unique Student ID</label>
+            <input type="text" id="loginId" placeholder="e.g. STU-4821" required />
+          </div>
+          <div class="form-group">
+            <label>Registered Email</label>
+            <input type="email" id="loginEmail" placeholder="you@college.edu" required />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="loginPass" placeholder="••••••••" required />
+          </div>
+          <button type="submit" class="btn" style="width: 100%; margin-top: 6px;">Login to Student Portal →</button>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="signupForm" style="display: none;">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="regName" placeholder="e.g. Madhava R" required />
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="regEmail" placeholder="you@college.edu" required />
+          </div>
+          <div class="form-group">
+            <label>College / Institution</label>
+            <input type="text" id="regCollege" placeholder="Enter college name" required />
+          </div>
+          <div class="form-group">
+            <label>Create Password</label>
+            <input type="password" id="regPass" placeholder="Min 6 characters" required />
+          </div>
+          <button type="submit" class="btn" style="width: 100%; margin-top: 6px;">Create Account & Generate ID</button>
+        </form>
+
+        <!-- Reset Password Form -->
+        <form id="resetForm" style="display: none;">
+          <div class="form-group">
+            <label>Unique Student ID</label>
+            <input type="text" id="resetId" placeholder="STU-XXXX" required />
+          </div>
+          <div class="form-group">
+            <label>Registered Email</label>
+            <input type="email" id="resetEmail" placeholder="you@college.edu" required />
+          </div>
+          <div class="form-group">
+            <label>New Password</label>
+            <input type="password" id="resetNewPass" placeholder="Enter new password" required />
+          </div>
+          <button type="submit" class="btn" style="width: 100%; margin-top: 6px;">Update Password</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Student Dashboard -->
+    <div class="dash-wrap" id="dashSection">
+      <div class="glass-card profile-bar">
+        <div>
+          <span class="id-chip" id="dashStuId">STU-0000</span>
+          <h2 style="margin-top: 8px;" id="dashStuName">Student Name</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem;" id="dashStuMeta">email • college</p>
+        </div>
+        <a href="index.html#tracks" class="btn">+ Register for Event</a>
+      </div>
+
+      <h3 style="margin-bottom: 16px;">My Event Applications</h3>
+      <div class="app-grid" id="myAppsGrid">
+        <div class="glass-card" style="color: var(--text-muted);">Loading your applications...</div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/supabase.js"></script>
+  <script src="js/toast.js"></script>
+  <script>
+    function switchAuthTab(mode, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('loginForm').style.display = mode === 'login' ? 'block' : 'none';
+      document.getElementById('signupForm').style.display = mode === 'signup' ? 'block' : 'none';
+      document.getElementById('resetForm').style.display = mode === 'reset' ? 'block' : 'none';
+    }
+
+    // Sign Up -> Generates Unique STU-XXXX ID
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const student_id = 'STU-' + Math.floor(1000 + Math.random() * 9000);
+      const payload = {
+        student_id,
+        name: document.getElementById('regName').value.trim(),
+        email: document.getElementById('regEmail').value.trim().toLowerCase(),
+        college: document.getElementById('regCollege').value.trim(),
+        password: document.getElementById('regPass').value
+      };
+
+      const { error } = await supabaseClient.from('student_accounts').insert([payload]);
+      if (error) return showToast('Signup failed: ' + error.message, 'error');
+
+      document.getElementById('generatedStuId').textContent = student_id;
+      document.getElementById('newIdBanner').style.display = 'block';
+      document.getElementById('loginId').value = student_id;
+      document.getElementById('loginEmail').value = payload.email;
+      switchAuthTab('login', document.querySelectorAll('.tab')[0]);
+      showToast('Account created! Use your Unique ID to log in.', 'success');
+    });
+
+    // Strict Unique ID + Email + Password Login
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const sid = document.getElementById('loginId').value.trim().toUpperCase();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPass').value;
+
+      const { data, error } = await supabaseClient
+        .from('student_accounts')
+        .select('*')
+        .eq('student_id', sid)
+        .ilike('email', email)
+        .eq('password', pass)
+        .limit(1);
+
+      if (error || !data || data.length === 0) {
+        return showToast('Invalid Unique ID, Email, or Password.', 'error');
+      }
+
+      sessionStorage.setItem('eventpro_student', JSON.stringify(data[0]));
+      loadStudentDashboard(data[0]);
+      showToast('Welcome back, ' + data[0].name + '!', 'success');
+    });
+
+    // Password Reset
+    document.getElementById('resetForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const sid = document.getElementById('resetId').value.trim().toUpperCase();
+      const email = document.getElementById('resetEmail').value.trim().toLowerCase();
+      const newPass = document.getElementById('resetNewPass').value;
+
+      const { data } = await supabaseClient
+        .from('student_accounts')
+        .select('student_id')
+        .eq('student_id', sid)
+        .ilike('email', email)
+        .limit(1);
+
+      if (!data || data.length === 0) {
+        return showToast('No account matches that Unique ID and Email.', 'error');
+      }
+
+      const { error } = await supabaseClient
+        .from('student_accounts')
+        .update({ password: newPass })
+        .eq('student_id', sid);
+
+      if (error) return showToast('Reset failed: ' + error.message, 'error');
+      showToast('Password updated! You can log in now.', 'success');
+      switchAuthTab('login', document.querySelectorAll('.tab')[0]);
+    });
+
+    async function loadStudentDashboard(student) {
+      document.getElementById('authSection').style.display = 'none';
+      document.getElementById('dashSection').style.display = 'block';
+      document.getElementById('logoutBtn').style.display = 'inline-flex';
+      document.getElementById('dashStuId').textContent = student.student_id;
+      document.getElementById('dashStuName').textContent = student.name;
+      document.getElementById('dashStuMeta').textContent = `${student.email} • ${student.college}`;
+
+      const { data: apps } = await supabaseClient
+        .from('registrations')
+        .select('*')
+        .or(`student_id.eq.${student.student_id},email.ilike.${student.email}`)
+        .order('created_at', { ascending: false });
+
+      const grid = document.getElementById('myAppsGrid');
+      if (!apps || apps.length === 0) {
+        grid.innerHTML = `<div class="glass-card">No event registrations yet. Click <strong>+ Register for Event</strong> above!</div>`;
+        return;
+      }
+
+      grid.innerHTML = apps.map(app => {
+        const st = app.status || 'pending';
+        return `
+          <div class="glass-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--accent-blue);">${app.id}</span>
+              <span class="status-pill st-${st}">${st}</span>
+            </div>
+            <h3 style="margin-bottom: 6px;">${app.track}</h3>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">
+              ${st === 'approved' ? 'Approved by staff! Your QR entry pass is active.' :
+                st === 'rejected' ? 'Application was declined by the organizing committee.' :
+                'Awaiting organizer approval before QR pass activation.'}
+            </p>
+            ${st === 'approved' ? `<button class="btn" style="width: 100%;" onclick='openPass(${JSON.stringify(app)})'>Open QR Entry Pass →</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPass(app) {
+      localStorage.setItem('eventpro_active_ticket', JSON.stringify(app));
+      window.location.href = 'pass.html';
+    }
+
+    function logoutStudent() {
+      sessionStorage.removeItem('eventpro_student');
+      location.reload();
+    }
+
+    const activeStudent = JSON.parse(sessionStorage.getItem('eventpro_student'));
+    if (activeStudent) loadStudentDashboard(activeStudent);
+  </script>
+</body>
+</html>
