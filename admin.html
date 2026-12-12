@@ -101,6 +101,11 @@
       box-shadow: var(--shadow-glass); margin-bottom: 24px;
     }
     .split-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 24px; align-items: start; }
+    .prize-edit-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .prize-edit-box {
+      background: #f8fafc; border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 16px; padding: 16px;
+    }
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
     .kpi-card {
       background: rgba(255, 255, 255, 0.88); border: 1px solid #fff;
@@ -249,7 +254,7 @@
         Approvals & Check-In <span class="tab-badge" id="pendingTabBadge">0</span>
       </button>
       <button class="ws-tab" onclick="switchWorkspace('wsEvents', this)">
-        Events & Countdown Timer
+        Events, Prizes & Timer
       </button>
       <button class="ws-tab" onclick="switchWorkspace('wsStudents', this)">
         Registered Students <span class="tab-badge" id="studentsTabBadge" style="background: var(--accent-blue-soft); color: var(--accent-blue);">0</span>
@@ -315,8 +320,62 @@
       </div>
     </section>
 
-    <!-- TAB 2: EVENTS & COUNTDOWN TIMER -->
+    <!-- TAB 2: EVENTS, PRIZE POOL & COUNTDOWN TIMER -->
     <section id="wsEvents" class="ws-panel">
+      <!-- Winning Prize Pool Controller -->
+      <div class="section-card">
+        <h3 style="margin-bottom: 4px;">🏆 Winning Prize Pool Controller</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 18px;">Customize the total prize pool headline, 1st/2nd/3rd place cash rewards, and perks displayed on the public portal.</p>
+
+        <form id="prizePoolForm">
+          <div class="form-group" style="max-width: 380px; margin-bottom: 18px;">
+            <label>Total Prize Pool Headline</label>
+            <input type="text" id="prizeTotalInput" placeholder="e.g. ₹1,00,000 Prize Pool" required />
+          </div>
+
+          <div class="prize-edit-grid">
+            <div class="prize-edit-box" style="border-top: 3px solid var(--accent-green);">
+              <h4 style="margin-bottom: 10px; color: #047857;">🥇 1st Place (Grand Champion)</h4>
+              <div class="form-group">
+                <label>Winning Amount</label>
+                <input type="text" id="prize1stInput" placeholder="e.g. ₹50,000" required />
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Perks (Comma-Separated)</label>
+                <textarea id="perks1stInput" rows="2" placeholder="Cash Prize + Trophy, Internship, Cloud Credits" required></textarea>
+              </div>
+            </div>
+
+            <div class="prize-edit-box" style="border-top: 3px solid var(--accent-blue);">
+              <h4 style="margin-bottom: 10px; color: #0369a1;">🥈 2nd Place (Runner Up)</h4>
+              <div class="form-group">
+                <label>Winning Amount</label>
+                <input type="text" id="prize2ndInput" placeholder="e.g. ₹30,000" required />
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Perks (Comma-Separated)</label>
+                <textarea id="perks2ndInput" rows="2" placeholder="Cash Prize + Silver Trophy, Cloud Credits" required></textarea>
+              </div>
+            </div>
+
+            <div class="prize-edit-box" style="border-top: 3px solid #64748b;">
+              <h4 style="margin-bottom: 10px; color: #334155;">🥉 3rd Place (Second Runner Up)</h4>
+              <div class="form-group">
+                <label>Winning Amount</label>
+                <input type="text" id="prize3rdInput" placeholder="e.g. ₹20,000" required />
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Perks (Comma-Separated)</label>
+                <textarea id="perks3rdInput" rows="2" placeholder="Cash Prize + Bronze Trophy, Swag Kit" required></textarea>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn">Save Winning Prizes Live</button>
+        </form>
+      </div>
+
+      <!-- Countdown Clock Controller -->
       <div class="section-card">
         <h3 style="margin-bottom: 4px;">Live Countdown Clock Control</h3>
         <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 16px;">Set the exact kickoff date and time displayed on the public landing page.</p>
@@ -329,6 +388,7 @@
         </form>
       </div>
 
+      <!-- Hackathon & Event Manager -->
       <div class="section-card">
         <h3 style="margin-bottom: 4px;">Hackathon & Event Manager</h3>
         <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 20px;">Create new events, edit seat capacities, take down events, or delete them permanently.</p>
@@ -450,7 +510,6 @@
   <script src="js/supabase.js"></script>
   <script src="js/toast.js"></script>
   <script>
-    // Workspace Tab Switcher
     function switchWorkspace(panelId, btn) {
       document.querySelectorAll('.ws-tab').forEach(t => t.classList.remove('active'));
       document.querySelectorAll('.ws-panel').forEach(p => p.classList.remove('active'));
@@ -458,7 +517,6 @@
       document.getElementById(panelId).classList.add('active');
     }
 
-    // Staff Auth Tabs
     function switchStaffTab(mode, btn) {
       document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
       btn.classList.add('active');
@@ -523,10 +581,19 @@
     const activeStaff = JSON.parse(sessionStorage.getItem('eventpro_staff'));
     if (activeStaff) unlockUI(activeStaff);
 
-    // --- Settings: Countdown & Announcement Banner ---
+    // --- Settings: Prizes, Countdown & Announcement Banner ---
     async function loadSettings() {
       const { data } = await supabaseClient.from('settings').select('*').eq('id', 'main_config').single();
       if (!data) return;
+
+      document.getElementById('prizeTotalInput').value = data.prize_total || '₹1,00,000 Prize Pool';
+      document.getElementById('prize1stInput').value = data.prize_1st || '₹50,000';
+      document.getElementById('prize2ndInput').value = data.prize_2nd || '₹30,000';
+      document.getElementById('prize3rdInput').value = data.prize_3rd || '₹20,000';
+      document.getElementById('perks1stInput').value = data.perks_1st || 'Cash Prize + Champion Trophy, Fast-Track Tech Internship Interviews, $500 Cloud Credits & Pro Swag';
+      document.getElementById('perks2ndInput').value = data.perks_2nd || 'Cash Prize + Silver Trophy, $250 Cloud Hosting Credits, Merit Certificate & Swag Kit';
+      document.getElementById('perks3rdInput').value = data.perks_3rd || 'Cash Prize + Bronze Trophy, $100 Cloud Hosting Credits, Merit Certificate & Swag Kit';
+
       if (data.countdown_target) {
         const dt = new Date(data.countdown_target);
         const tzOffset = dt.getTimezoneOffset() * 60000;
@@ -537,11 +604,29 @@
       }
     }
 
+    document.getElementById('prizePoolForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const updates = {
+        id: 'main_config',
+        prize_total: document.getElementById('prizeTotalInput').value.trim(),
+        prize_1st: document.getElementById('prize1stInput').value.trim(),
+        prize_2nd: document.getElementById('prize2ndInput').value.trim(),
+        prize_3rd: document.getElementById('prize3rdInput').value.trim(),
+        perks_1st: document.getElementById('perks1stInput').value.trim(),
+        perks_2nd: document.getElementById('perks2ndInput').value.trim(),
+        perks_3rd: document.getElementById('perks3rdInput').value.trim()
+      };
+
+      const { error } = await supabaseClient.from('settings').upsert(updates);
+      if (error) return showToast('Save failed (run the SQL update first): ' + error.message, 'error');
+      showToast('Winning prizes updated live on public portal!', 'success');
+    });
+
     document.getElementById('countdownForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const rawVal = document.getElementById('targetDateTime').value;
       if (!rawVal) return;
-      const { error } = await supabaseClient.from('settings').upsert({ id: 'main_config', countdown_target: new Date(rawVal).toISOString() });
+      const { error } = await supabaseClient.from('settings').update({ countdown_target: new Date(rawVal).toISOString() }).eq('id', 'main_config');
       if (error) return showToast('Timer update failed: ' + error.message, 'error');
       showToast('Live countdown clock updated!', 'success');
     });
@@ -550,7 +635,7 @@
       e.preventDefault();
       const text = document.getElementById('bannerInput').value.trim();
       const { error } = await supabaseClient.from('settings').update({ banner_text: text }).eq('id', 'main_config');
-      if (error) return showToast('Run the banner SQL column first: ' + error.message, 'error');
+      if (error) return showToast('Banner update failed: ' + error.message, 'error');
       showToast(text ? 'Announcement banner published!' : 'Banner cleared.', 'success');
     });
 
