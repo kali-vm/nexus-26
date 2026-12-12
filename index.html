@@ -23,6 +23,13 @@
         #f3f8fc;
     }
 
+    .live-banner {
+      display: none;
+      background: linear-gradient(135deg, #059669, #0284c7);
+      color: #fff; text-align: center; padding: 10px 16px;
+      font-size: 0.88rem; font-weight: 700; letter-spacing: 0.2px;
+    }
+
     .container { max-width: var(--container-max); margin: 0 auto; padding: 0 20px; }
     .section-pad { padding: 84px 0; }
     .section-head { text-align: center; max-width: 640px; margin: 0 auto 48px; }
@@ -147,7 +154,6 @@
 
     footer { background: rgba(255, 255, 255, 0.65); border-top: 1px solid var(--border-subtle); padding: 32px 20px; text-align: center; color: var(--text-muted); font-size: 0.88rem; }
 
-    /* Registration Modal */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
       backdrop-filter: blur(10px); display: none; place-items: center;
@@ -190,6 +196,8 @@
   </style>
 </head>
 <body>
+  <div class="live-banner" id="liveBanner"></div>
+
   <header>
     <div class="container nav-wrap">
       <a href="index.html" class="logo">Event <span>Pro</span></a>
@@ -375,15 +383,20 @@
       menuToggle.textContent = '☰';
     }
 
-    // Dynamic Countdown Synced with Supabase 'settings' Table
     let targetTimestamp = null;
 
-    async function initCountdown() {
+    async function initSiteSettings() {
       const { data } = await supabaseClient
         .from('settings')
-        .select('countdown_target')
+        .select('*')
         .eq('id', 'main_config')
         .single();
+
+      if (data && data.banner_text) {
+        const banner = document.getElementById('liveBanner');
+        banner.textContent = '📢 ' + data.banner_text;
+        banner.style.display = 'block';
+      }
 
       if (data && data.countdown_target) {
         targetTimestamp = new Date(data.countdown_target).getTime();
@@ -409,7 +422,7 @@
       document.getElementById('cdMins').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
       document.getElementById('cdSecs').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
     }
-    initCountdown();
+    initSiteSettings();
 
     function switchDay(dayId, btn) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
