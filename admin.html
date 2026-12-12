@@ -6,9 +6,41 @@
   <title>Organizer Dashboard | NEXUS '26</title>
   <link rel="stylesheet" href="css/variables.css" />
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     .container { max-width: var(--container-max); margin: 0 auto; padding: 0 24px; }
     
+    /* Passcode Lock Screen */
+    .auth-overlay {
+      position: fixed; inset: 0; z-index: 999;
+      background: rgba(11, 15, 25, 0.94);
+      backdrop-filter: blur(18px);
+      display: grid; place-items: center; padding: 20px;
+    }
+    .auth-overlay.unlocked { display: none; }
+    .auth-card {
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: 22px; width: 100%; max-width: 400px; padding: 36px 32px;
+      text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    .lock-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: rgba(99, 102, 241, 0.15); color: #a5b4fc;
+      display: grid; place-items: center; font-size: 1.5rem; margin: 0 auto 18px;
+    }
+    .auth-card h2 { font-size: 1.5rem; margin-bottom: 8px; }
+    .auth-card p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 24px; }
+    .auth-input {
+      width: 100%; padding: 13px 16px; border-radius: 12px;
+      background: var(--bg-primary); border: 1px solid var(--border-subtle);
+      color: var(--text-main); font-size: 1rem; text-align: center;
+      letter-spacing: 3px; font-weight: 700; outline: none; margin-bottom: 14px;
+    }
+    .auth-input:focus { border-color: var(--accent); }
+    .auth-error {
+      color: #f87171; font-size: 0.85rem; margin-bottom: 14px; display: none;
+    }
+
     /* Navbar */
     header {
       background: rgba(11, 15, 25, 0.9);
@@ -131,13 +163,31 @@
   </style>
 </head>
 <body>
+  <!-- Organizer Passcode Lock Overlay -->
+  <div class="auth-overlay" id="authOverlay">
+    <div class="auth-card">
+      <div class="lock-icon">🔒</div>
+      <h2>Organizer Access</h2>
+      <p>Enter the NEXUS '26 command center passcode to manage check-ins.</p>
+      <form id="authForm">
+        <input type="password" id="passcodeInput" class="auth-input" placeholder="••••••••" required autofocus />
+        <div id="authError" class="auth-error">Incorrect passcode. Try again.</div>
+        <button type="submit" class="btn" style="width: 100%; justify-content: center; padding: 12px;">Unlock Dashboard →</button>
+      </form>
+      <div style="margin-top: 18px;">
+        <a href="index.html" style="color: var(--text-muted); font-size: 0.85rem; text-decoration: none;">← Back to Event Portal</a>
+      </div>
+    </div>
+  </div>
+
   <header>
     <div class="container nav-wrap">
-      <a href="index.html" class="logo">NEXUS<span>'26</span> <small style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500;">ADMIN</small></a>
+      <a href="index.html" class="logo">NEXUS<span>'26</span> <small style="font-size: 0.75rem; color: #34d399; font-weight: 600;">● CLOUD LIVE</small></a>
       <div class="nav-actions">
         <button class="btn btn-scan" onclick="openScanner()">📷 Scan QR Pass</button>
         <button class="btn btn-outline" onclick="seedDemoData()">+ Demo Data</button>
         <button class="btn btn-outline" onclick="exportCSV()">Export CSV</button>
+        <button class="btn btn-outline" onclick="lockDashboard()">🔒 Lock</button>
         <a href="index.html" class="btn">← Event Site</a>
       </div>
     </div>
@@ -147,7 +197,7 @@
     <div class="dash-header">
       <div>
         <h1>Organizer Command Center</h1>
-        <p>Scan participant QR passes, verify live check-ins, and issue certificates.</p>
+        <p>Synced live with Supabase PostgreSQL • Scan passes and issue certificates.</p>
       </div>
     </div>
 
@@ -191,7 +241,9 @@
             <th>Actions</th>
           </tr>
         </thead>
-        <tbody id="attendeeTable"></tbody>
+        <tbody id="attendeeTable">
+          <tr><td colspan="6" class="empty-state">Loading cloud records...</td></tr>
+        </tbody>
       </table>
     </div>
   </main>
@@ -207,47 +259,72 @@
     </div>
   </div>
 
+  <script src="js/supabase.js"></script>
   <script>
+    // --- Organizer Passcode Guard ---
+    const ADMIN_PASSCODE = 'NEXUS2026'; // Change this to your preferred passcode
+    const authOverlay = document.getElementById('authOverlay');
+    const authForm = document.getElementById('authForm');
+    const passcodeInput = document.getElementById('passcodeInput');
+    const authError = document.getElementById('authError');
+
+    if (sessionStorage.getItem('nexus_admin_unlocked') === 'true') {
+      authOverlay.classList.add('unlocked');
+    }
+
+    authForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (passcodeInput.value.trim() === ADMIN_PASSCODE) {
+        sessionStorage.setItem('nexus_admin_unlocked', 'true');
+        authOverlay.classList.add('unlocked');
+        authError.style.display = 'none';
+        passcodeInput.value = '';
+      } else {
+        authError.style.display = 'block';
+        passcodeInput.value = '';
+        passcodeInput.focus();
+      }
+    });
+
+    function lockDashboard() {
+      sessionStorage.removeItem('nexus_admin_unlocked');
+      authOverlay.classList.remove('unlocked');
+      passcodeInput.focus();
+    }
+
+    // --- Dashboard & Supabase Logic ---
     const tableBody = document.getElementById('attendeeTable');
     const searchInput = document.getElementById('searchInput');
     const trackFilter = document.getElementById('trackFilter');
+    let cachedList = [];
     let html5QrCode = null;
 
-    function getRegistrations() {
-      return JSON.parse(localStorage.getItem('nexus_registrations')) || [];
-    }
+    async function fetchAndRender() {
+      const { data, error } = await supabaseClient
+        .from('registrations')
+        .select('*')
+        .order('created_at', { ascending: false });
 
-    function saveRegistrations(data) {
-      localStorage.setItem('nexus_registrations', JSON.stringify(data));
-      renderDashboard();
-    }
-
-    function toggleCheckIn(id) {
-      const list = getRegistrations();
-      const updated = list.map(p => p.id === id ? { ...p, checkedIn: !p.checkedIn } : p);
-      saveRegistrations(updated);
-    }
-
-    function openCertificate(id) {
-      const list = getRegistrations();
-      const participant = list.find(p => p.id === id);
-      if (participant) {
-        localStorage.setItem('nexus_cert_user', JSON.stringify(participant));
-        window.open('certificate.html', '_blank');
+      if (error) {
+        console.error('Fetch Error:', error);
+        tableBody.innerHTML = `<tr><td colspan="6" class="empty-state">Error loading database: ${error.message}</td></tr>`;
+        return;
       }
+
+      cachedList = data || [];
+      renderTable();
     }
 
-    function renderDashboard() {
-      const list = getRegistrations();
+    function renderTable() {
       const query = searchInput.value.toLowerCase();
       const selectedTrack = trackFilter.value;
 
-      const checkedIn = list.filter(p => p.checkedIn).length;
-      document.getElementById('totalCount').textContent = list.length;
+      const checkedIn = cachedList.filter(p => p.checked_in).length;
+      document.getElementById('totalCount').textContent = cachedList.length;
       document.getElementById('checkedInCount').textContent = checkedIn;
-      document.getElementById('pendingCount').textContent = list.length - checkedIn;
+      document.getElementById('pendingCount').textContent = cachedList.length - checkedIn;
 
-      const filtered = list.filter(p => {
+      const filtered = cachedList.filter(p => {
         const matchesSearch = p.name.toLowerCase().includes(query) ||
                               p.id.toLowerCase().includes(query) ||
                               p.college.toLowerCase().includes(query);
@@ -270,20 +347,38 @@
           <td>${p.college}</td>
           <td>${p.track}</td>
           <td>
-            <span class="badge-status ${p.checkedIn ? 'status-in' : 'status-pending'}">
-              ${p.checkedIn ? 'Checked In' : 'Pending'}
+            <span class="badge-status ${p.checked_in ? 'status-in' : 'status-pending'}">
+              ${p.checked_in ? 'Checked In' : 'Pending'}
             </span>
           </td>
           <td>
             <div class="action-group">
-              <button class="btn-checkin ${p.checkedIn ? 'checked' : ''}" onclick="toggleCheckIn('${p.id}')">
-                ${p.checkedIn ? '✓ Verified' : 'Check In'}
+              <button class="btn-checkin ${p.checked_in ? 'checked' : ''}" onclick="toggleCheckIn('${p.id}', ${p.checked_in})">
+                ${p.checked_in ? '✓ Verified' : 'Check In'}
               </button>
-              ${p.checkedIn ? `<button class="btn-cert" onclick="openCertificate('${p.id}')">🎓 Certificate</button>` : ''}
+              ${p.checked_in ? `<button class="btn-cert" onclick="openCertificate('${p.id}')">🎓 Certificate</button>` : ''}
             </div>
           </td>
         </tr>
       `).join('');
+    }
+
+    async function toggleCheckIn(id, currentStatus) {
+      const { error } = await supabaseClient
+        .from('registrations')
+        .update({ checked_in: !currentStatus })
+        .eq('id', id);
+
+      if (error) return alert('Update failed: ' + error.message);
+      fetchAndRender();
+    }
+
+    function openCertificate(id) {
+      const participant = cachedList.find(p => p.id === id);
+      if (participant) {
+        localStorage.setItem('nexus_cert_user', JSON.stringify(participant));
+        window.open('certificate.html', '_blank');
+      }
     }
 
     // Live Webcam QR Scanner Logic
@@ -297,28 +392,31 @@
       html5QrCode.start(
         { facingMode: "environment" },
         { fps: 10, qrbox: { width: 230, height: 230 } },
-        (decodedText) => {
+        async (decodedText) => {
           try {
             const payload = JSON.parse(decodedText);
-            const list = getRegistrations();
-            const index = list.findIndex(p => p.id === payload.id);
+            const participant = cachedList.find(p => p.id === payload.id);
 
-            if (index !== -1) {
-              list[index].checkedIn = true;
-              saveRegistrations(list);
+            if (participant) {
+              await supabaseClient
+                .from('registrations')
+                .update({ checked_in: true })
+                .eq('id', payload.id);
+
+              fetchAndRender();
               alertBox.className = 'scan-alert success';
-              alertBox.textContent = `✓ Verified: ${list[index].name} (${list[index].id}) Checked In!`;
+              alertBox.textContent = `✓ Verified: ${participant.name} (${participant.id}) Checked In!`;
             } else {
               alertBox.className = 'scan-alert error';
-              alertBox.textContent = `✕ Ticket ID ${payload.id || 'Unknown'} not found in database.`;
+              alertBox.textContent = `✕ Ticket ID ${payload.id || 'Unknown'} not found in cloud DB.`;
             }
           } catch (err) {
             alertBox.className = 'scan-alert error';
             alertBox.textContent = `✕ Invalid QR format scanned.`;
           }
         },
-        () => {} // Ignore continuous frame scan misses
-      ).catch(err => {
+        () => {}
+      ).catch(() => {
         alertBox.className = 'scan-alert error';
         alertBox.textContent = 'Camera access denied or unavailable. Check browser permissions.';
       });
@@ -331,32 +429,32 @@
       }
     }
 
-    function seedDemoData() {
-      const list = getRegistrations();
+    async function seedDemoData() {
       const samples = [
-        { id: 'NX26-4102', name: 'Arjun Karthik', email: 'arjun@tech.edu', college: 'PSG College of Technology', track: '24-Hr Hackathon', checkedIn: true },
-        { id: 'NX26-7391', name: 'Priya Dharshini', email: 'priya@sona.ac.in', college: 'Sona College of Technology', track: 'Paper Presentation', checkedIn: false },
-        { id: 'NX26-9054', name: 'Vikram Aditya', email: 'vikram@gce.edu', college: 'GCE Salem', track: 'Code Sprint', checkedIn: false }
+        { id: 'NX26-' + Math.floor(1000 + Math.random() * 9000), name: 'Arjun Karthik', email: 'arjun@tech.edu', college: 'PSG College of Technology', track: '24-Hr Hackathon', checked_in: true },
+        { id: 'NX26-' + Math.floor(1000 + Math.random() * 9000), name: 'Priya Dharshini', email: 'priya@sona.ac.in', college: 'Sona College of Technology', track: 'Paper Presentation', checked_in: false },
+        { id: 'NX26-' + Math.floor(1000 + Math.random() * 9000), name: 'Vikram Aditya', email: 'vikram@gce.edu', college: 'GCE Salem', track: 'Code Sprint', checked_in: false }
       ];
-      saveRegistrations([...list, ...samples]);
+      const { error } = await supabaseClient.from('registrations').insert(samples);
+      if (error) return alert('Error adding demo data: ' + error.message);
+      fetchAndRender();
     }
 
     function exportCSV() {
-      const list = getRegistrations();
-      if (!list.length) return alert('No data to export!');
+      if (!cachedList.length) return alert('No data to export!');
       const headers = ['Ticket ID,Name,Email,College,Track,Checked In'];
-      const rows = list.map(p => `${p.id},"${p.name}",${p.email},"${p.college}","${p.track}",${p.checkedIn}`);
+      const rows = cachedList.map(p => `${p.id},"${p.name}",${p.email},"${p.college}","${p.track}",${p.checked_in}`);
       const blob = new Blob([headers.concat(rows).join('\n')], { type: 'text/csv' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'NEXUS26_Attendees.csv';
+      a.download = 'NEXUS26_Cloud_Attendees.csv';
       a.click();
     }
 
-    searchInput.addEventListener('input', renderDashboard);
-    trackFilter.addEventListener('change', renderDashboard);
-    renderDashboard();
+    searchInput.addEventListener('input', renderTable);
+    trackFilter.addEventListener('change', renderTable);
+    fetchAndRender();
   </script>
 </body>
 </html>
