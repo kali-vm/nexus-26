@@ -1,88 +1,144 @@
-// Modal Controls
 const modal = document.getElementById('regModal');
-const openBtns = document.querySelectorAll('.open-modal');
 const closeBtn = document.getElementById('closeModal');
 const regForm = document.getElementById('regForm');
+const trackSelect = document.getElementById('track');
+const seatIndicator = document.getElementById('eventSeatStatus');
+let activeEvents = [];
 
-openBtns.forEach(btn => {
-  btn.addEventListener('click', (e) => {
-    e.preventDefault();
-    modal.classList.add('active');
-  });
-});
-
-closeBtn.addEventListener('click', () => modal.classList.remove('active'));
+if (closeBtn) closeBtn.addEventListener('click', () => modal.classList.remove('active'));
 window.addEventListener('click', (e) => {
   if (e.target === modal) modal.classList.remove('active');
 });
 
-// Live Remaining Seat Counter (500 Total Capacity)
-async function updateLiveSeatCount() {
-  const badge = document.querySelector('.badge');
-  if (!badge || typeof supabaseClient === 'undefined') return;
+// Load Active Hackathons / Events dynamically from Supabase
+async function loadDynamicEvents() {
+  const tracksGrid = document.getElementById('tracksGrid');
+  if (!tracksGrid || typeof supabaseClient === 'undefined') return;
 
-  const { count, error } = await supabaseClient
-    .from('registrations')
-    .select('*', { count: 'exact', head: true });
+  const { data, error } = await supabaseClient
+    .from('events')
+    .select('*')
+    .eq('is_active', true)
+    .order('created_at', { ascending: true });
 
-  if (!error && typeof count === 'number') {
-    const remaining = Math.max(0, 500 - count);
-    badge.innerHTML = `<span class="pulse-dot"></span> Registrations Open • ${remaining} Seats Left`;
+  if (error || !data || data.length === 0) {
+    tracksGrid.innerHTML = `<div class="card" style="grid-column: 1/-1; text-align: center;">No active hackathons or events right now. Check back soon!</div>`;
+    return;
+  }
+
+  activeEvents = data;
+
+  tracksGrid.innerHTML = data.map((ev, idx) => `
+    <div class="card ${idx % 2 === 0 ? 'green-tint' : 'blue-tint'}">
+      <span class="track-pill ${idx % 2 === 0 ? 'pill-green' : 'pill-blue'}">${ev.tag}</span>
+      <h3>${ev.title}</h3>
+      <p style="margin-bottom: 18px;">${ev.description}</p>
+      <button class="btn" style="width: 100%;" onclick="openEventModal('${ev.id}')">Register for Event →</button>
+    </div>
+  `).join('');
+
+  if (trackSelect) {
+    trackSelect.innerHTML = data.map(ev => `<option value="${ev.id}">${ev.title}</option>`).join('');
   }
 }
-updateLiveSeatCount();
 
-// Handle Form Submission with Duplicate Check & Supabase Insert
-regForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
+// Open Modal & Pre-fill Logged-In Student Details + Show Specific Event Seats
+window.openEventModal = async function (eventId) {
+  const student = JSON.parse(sessionStorage.getItem('eventpro_student'));
+  if (!student) {
+    showToast('Please log in with your Student Unique ID first.', 'info');
+    setTimeout(() => { window.location.href = 'student.html'; }, 1000);
+    return;
+  }
+
+  document.getElementById('fullName').value = student.name;
+  document.getElementById('email').value = student.email;
+  document.getElementById('college').value = student.college;
+
+  if (eventId && trackSelect) trackSelect.value = eventId;
+  modal.classList.add('active');
+  await updateSelectedEventSeats();
+};
+
+// Calculate Remaining Seats ONLY for the Selected Event
+async function updateSelectedEventSeats() {
+  if (!trackSelect || !seatIndicator) return;
+  const selectedId = trackSelect.value;
+  const ev = activeEvents.find(e => e.id === selectedId);
+  if (!ev) return;
+
+  seatIndicator.textContent = 'Checking seats for ' + ev.title + '...';
+
+  const { count } = await supabaseClient
+    .from('registrations')
+    .select('*', { count: 'exact', head: true })
+    .eq('track', ev.title)
+    .neq('status', 'rejected');
+
+  const remaining = Math.max(0, ev.total_seats - (count || 0));
+  seatIndicator.innerHTML = remaining > 0
+    ? `<span style="color: var(--accent-green); font-weight: 700;">● ${remaining} of ${ev.total_seats} seats available</span> for ${ev.title}`
+    : `<span style="color: var(--admin-red); font-weight: 700;">✕ Event Full (0 seats left)</span>`;
 
   const submitBtn = regForm.querySelector('button[type="submit"]');
-  const originalText = submitBtn.textContent;
-  submitBtn.textContent = 'Checking Availability...';
-  submitBtn.disabled = true;
+  submitBtn.disabled = remaining === 0;
+  submitBtn.textContent = remaining === 0 ? 'Event Full' : 'Submit Registration Request →';
+}
 
-  const email = document.getElementById('email').value.trim().toLowerCase();
-  const track = document.getElementById('track').value;
+if (trackSelect) {
+  trackSelect.addEventListener('change', updateSelectedEventSeats);
+}
 
-  const { data: existing } = await supabaseClient
-    .from('registrations')
-    .select('*')
-    .ilike('email', email)
-    .eq('track', track)
-    .limit(1);
+// Submit Registration Request (Starts as 'pending' until Admin Approves)
+if (regForm) {
+  regForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const student = JSON.parse(sessionStorage.getItem('eventpro_student'));
+    if (!student) return (window.location.href = 'student.html');
 
-  if (existing && existing.length > 0) {
-    localStorage.setItem('nexus_active_ticket', JSON.stringify(existing[0]));
-    showToast(`Already registered for ${track} (${existing[0].id}). Opening your pass...`, 'info');
-    setTimeout(() => {
-      window.location.href = 'pass.html';
-    }, 1200);
-    return;
-  }
+    const ev = activeEvents.find(item => item.id === trackSelect.value);
+    if (!ev) return;
 
-  submitBtn.textContent = 'Generating Pass...';
+    const submitBtn = regForm.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting Request...';
 
-  const participant = {
-    id: 'NX26-' + Math.floor(1000 + Math.random() * 9000),
-    name: document.getElementById('fullName').value.trim(),
-    email: email,
-    college: document.getElementById('college').value.trim(),
-    track: track,
-    checked_in: false
-  };
+    const { data: existing } = await supabaseClient
+      .from('registrations')
+      .select('id, status')
+      .eq('student_id', student.student_id)
+      .eq('track', ev.title)
+      .neq('status', 'rejected')
+      .limit(1);
 
-  const { error } = await supabaseClient
-    .from('registrations')
-    .insert([participant]);
+    if (existing && existing.length > 0) {
+      showToast(`Already applied for ${ev.title} (${existing[0].id}). Redirecting...`, 'info');
+      setTimeout(() => { window.location.href = 'student.html'; }, 1200);
+      return;
+    }
 
-  if (error) {
-    console.error('Supabase Insert Error:', error);
-    showToast('Registration failed: ' + error.message, 'error');
-    submitBtn.textContent = originalText;
-    submitBtn.disabled = false;
-    return;
-  }
+    const participant = {
+      id: 'EP26-' + Math.floor(1000 + Math.random() * 9000),
+      student_id: student.student_id,
+      event_id: ev.id,
+      name: student.name,
+      email: student.email,
+      college: student.college,
+      track: ev.title,
+      status: 'pending',
+      checked_in: false
+    };
 
-  localStorage.setItem('nexus_active_ticket', JSON.stringify(participant));
-  window.location.href = 'pass.html';
-});
+    const { error } = await supabaseClient.from('registrations').insert([participant]);
+    if (error) {
+      showToast('Error: ' + error.message, 'error');
+      submitBtn.disabled = false;
+      return;
+    }
+
+    showToast('Request submitted! Track approval in Student Portal.', 'success');
+    setTimeout(() => { window.location.href = 'student.html'; }, 1100);
+  });
+}
+
+loadDynamicEvents();
