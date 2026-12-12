@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS '26 | National Tech Symposium & Hackathon</title>
+  <link rel="stylesheet" href="css/variables.css" />
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      position: relative;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 50% -10%, rgba(99, 102, 241, 0.22), transparent 55%),
+        radial-gradient(circle at 85% 35%, rgba(168, 85, 247, 0.12), transparent 45%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    .container { max-width: var(--container-max); margin: 0 auto; padding: 0 24px; }
+    .section-pad { padding: 84px 0; }
+    .section-head { text-align: center; max-width: 620px; margin: 0 auto 48px; }
+    .section-head h2 { font-size: clamp(1.8rem, 3.5vw, 2.5rem); margin-bottom: 12px; letter-spacing: -0.5px; }
+    .section-head p { color: var(--text-muted); font-size: 1rem; }
+
+    /* Navbar */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(11, 15, 25, 0.8);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .nav-wrap { display: flex; justify-content: space-between; align-items: center; height: 72px; }
+    .logo { font-weight: 800; font-size: 1.4rem; letter-spacing: -0.5px; }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.92rem; font-weight: 500; transition: 0.2s; }
+    .nav-links a:hover { color: var(--text-main); }
+
+    /* Buttons */
+    .btn {
+      background: linear-gradient(135deg, var(--accent), #7c3aed);
+      color: #fff; border: none; padding: 12px 24px; border-radius: var(--radius-md);
+      font-weight: 600; cursor: pointer; transition: 0.25s; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 8px; font-size: 0.95rem;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(99, 102, 241, 0.45); }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border-subtle);
+      box-shadow: none; color: var(--text-main);
+    }
+    .btn-ghost:hover { border-color: var(--accent); background: rgba(99, 102, 241, 0.1); box-shadow: none; }
+
+    /* Hero & Countdown */
+    .hero { padding: 88px 0 64px; text-align: center; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 16px; border-radius: 99px;
+      background: rgba(99, 102, 241, 0.14); border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #a5b4fc; font-size: 0.84rem; font-weight: 600; margin-bottom: 24px;
+    }
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+    }
+    .hero h1 {
+      font-size: clamp(2.6rem, 5.5vw, 4.3rem); line-height: 1.1;
+      margin-bottom: 20px; letter-spacing: -1.2px;
+      background: linear-gradient(to bottom right, #ffffff 45%, #94a3b8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p { color: var(--text-muted); max-width: 630px; margin: 0 auto 36px; font-size: 1.12rem; }
+    .hero-cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 52px; }
+
+    /* Countdown Boxes */
+    .countdown-grid {
+      display: inline-grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+      background: rgba(19, 26, 42, 0.75); backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle); padding: 18px 24px; border-radius: 20px;
+    }
+    .cd-box { min-width: 72px; text-align: center; }
+    .cd-num { font-size: 1.85rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; }
+    .cd-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); }
+
+    /* Cards Grid (Tracks & Prizes) */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+    .card {
+      background: rgba(19, 26, 42, 0.85); border: 1px solid var(--border-subtle);
+      padding: 30px; border-radius: var(--radius-lg); transition: 0.3s; position: relative;
+    }
+    .card:hover { border-color: rgba(99, 102, 241, 0.6); transform: translateY(-5px); }
+    .track-num { font-family: monospace; color: #a5b4fc; font-size: 0.85rem; margin-bottom: 10px; display: block; }
+    .card h3 { margin-bottom: 10px; font-size: 1.3rem; }
+    .card p { color: var(--text-muted); font-size: 0.95rem; }
+
+    /* Prize Cards */
+    .prize-card { text-align: center; padding: 36px 28px; }
+    .prize-card.featured {
+      border-color: rgba(250, 204, 21, 0.45);
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.08), rgba(19, 26, 42, 0.9));
+      transform: scale(1.03);
+    }
+    .prize-card.featured:hover { transform: scale(1.03) translateY(-5px); }
+    .prize-tier { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 700; margin-bottom: 10px; }
+    .prize-amount { font-size: 2.5rem; font-weight: 800; margin-bottom: 12px; }
+    .prize-perks { list-style: none; color: var(--text-muted); font-size: 0.9rem; margin-top: 16px; display: grid; gap: 8px; }
+
+    /* Interactive Schedule Tabs */
+    .tab-bar {
+      display: flex; justify-content: center; gap: 12px; margin-bottom: 36px;
+    }
+    .tab-btn {
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      color: var(--text-muted); padding: 10px 24px; border-radius: 99px;
+      font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 0.92rem;
+    }
+    .tab-btn.active {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+    }
+    .schedule-panel { display: none; max-width: 780px; margin: 0 auto; animation: fadeIn 0.3s ease; }
+    .schedule-panel.active { display: grid; gap: 16px; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .timeline-item {
+      display: grid; grid-template-columns: 140px 1fr; gap: 20px; align-items: center;
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      padding: 20px 24px; border-radius: 16px;
+    }
+    .time-tag { font-family: monospace; color: #a5b4fc; font-weight: 700; font-size: 0.95rem; }
+    .timeline-info h4 { font-size: 1.08rem; margin-bottom: 4px; }
+    .timeline-info p { color: var(--text-muted); font-size: 0.88rem; }
+
+    /* FAQ Accordion */
+    .faq-list { max-width: 760px; margin: 0 auto; display: grid; gap: 14px; }
+    .faq-item {
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: 14px; overflow: hidden;
+    }
+    .faq-q {
+      width: 100%; background: none; border: none; color: var(--text-main);
+      padding: 20px 24px; text-align: left; font-size: 1rem; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+    .faq-q span { color: var(--accent); font-size: 1.3rem; transition: 0.25s; }
+    .faq-item.open .faq-q span { transform: rotate(45deg); }
+    .faq-a {
+      max-height: 0; overflow: hidden; transition: max-height 0.3s ease;
+      padding: 0 24px; color: var(--text-muted); font-size: 0.94rem;
+    }
+    .faq-item.open .faq-a { max-height: 180px; padding-bottom: 20px; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-subtle); padding: 36px 0;
+      text-align: center; color: var(--text-muted); font-size: 0.88rem;
+    }
+
+    /* Registration Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px); display: none; place-items: center;
+      z-index: 200; padding: 20px;
+    }
+    .modal-overlay.active { display: grid; }
+    .modal-box {
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg); width: 100%; max-width: 460px;
+      padding: 32px; position: relative; animation: popIn 0.2s ease;
+    }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .modal-close {
+      position: absolute; top: 20px; right: 20px; background: none;
+      border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer;
+    }
+    .form-group { margin-bottom: 16px; text-align: left; }
+    .form-group label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 12px 14px; border-radius: 10px;
+      background: var(--bg-primary); border: 1px solid var(--border-subtle);
+      color: var(--text-main); font-size: 0.95rem; outline: none;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .timeline-item { grid-template-columns: 1fr; gap: 6px; }
+      .prize-card.featured { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-wrap">
+      <div class="logo">NEXUS<span>'26</span></div>
+      <ul class="nav-links">
+        <li><a href="#tracks">Tracks</a></li>
+        <li><a href="#prizes">Prizes</a></li>
+        <li><a href="#schedule">Schedule</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="pass.html">My Pass</a></li>
+        <li><a href="admin.html">Admin</a></li>
+      </ul>
+      <button class="btn open-modal">Register Now</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero container">
+      <div class="badge"><span class="pulse-dot"></span> Registrations Open • Limited to 500 Builders</div>
+      <h1>Code. Innovate.<br/>Dominate the Arena.</h1>
+      <p>Join top student developers for a 24-hour flagship hackathon, technical paper presentations, and live algorithmic sprints. Instant scannable QR entry passes upon registration.</p>
+      
+      <div class="hero-cta">
+        <button class="btn open-modal">Claim Your Event Pass →</button>
+        <a href="#schedule" class="btn btn-ghost">Explore Timeline</a>
+      </div>
+
+      <!-- Live Countdown -->
+      <div class="countdown-grid">
+        <div class="cd-box"><div class="cd-num" id="cdDays">00</div><div class="cd-label">Days</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdHours">00</div><div class="cd-label">Hours</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdMins">00</div><div class="cd-label">Mins</div></div>
+        <div class="cd-box"><div class="cd-num" id="cdSecs">00</div><div class="cd-label">Secs</div></div>
+      </div>
+    </section>
+
+    <!-- Event Tracks -->
+    <section id="tracks" class="section-pad container">
+      <div class="section-head">
+        <h2>Competition Tracks</h2>
+        <p>Choose your battlefield. Each track features industry mentors, live judging, and instant digital certificates.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <span class="track-num">TRACK // 01</span>
+          <h3>24-Hr Hackathon</h3>
+          <p>Build full-stack or AI/ML prototypes solving real-world problems. Includes midnight mentorship and cloud credits.</p>
+        </div>
+        <div class="card">
+          <span class="track-num">TRACK // 02</span>
+          <h3>Paper Presentation</h3>
+          <p>Present original research papers and system architecture case studies to an academic and industry jury.</p>
+        </div>
+        <div class="card">
+          <span class="track-num">TRACK // 03</span>
+          <h3>Code Sprint</h3>
+          <p>High-intensity competitive programming in C, Java, and Python against hidden edge-case test suites.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prize Pool -->
+    <section id="prizes" class="section-pad container">
+      <div class="section-head">
+        <h2>₹1,00,000 Prize Pool</h2>
+        <p>Cash rewards, direct internship interviews, and cloud developer perks for top-performing teams.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card prize-card">
+          <div class="prize-tier" style="color: #cbd5e1;">Runner Up • 2nd Place</div>
+          <div class="prize-amount">₹30,000</div>
+          <ul class="prize-perks">
+            <li>Cash Prize + Silver Trophy</li>
+            <li>$250 Cloud Hosting Credits</li>
+            <li>Merit Certificate & Swag Kit</li>
+          </ul>
+        </div>
+        <div class="card prize-card featured">
+          <div class="prize-tier" style="color: #facc15;">Grand Champion • 1st Place</div>
+          <div class="prize-amount" style="color: #fef08a;">₹50,000</div>
+          <ul class="prize-perks">
+            <li>Cash Prize + Champion Trophy</li>
+            <li>Fast-Track Tech Internship Interviews</li>
+            <li>$500 Cloud Credits & Pro Swag</li>
+          </ul>
+        </div>
+        <div class="card prize-card">
+          <div class="prize-tier" style="color: #fdba74;">Second Runner Up • 3rd</div>
+          <div class="prize-amount">₹20,000</div>
+          <ul class="prize-perks">
+            <li>Cash Prize + Bronze Trophy</li>
+            <li>$100 Cloud Hosting Credits</li>
+            <li>Merit Certificate & Swag Kit</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Schedule -->
+    <section id="schedule" class="section-pad container">
+      <div class="section-head">
+        <h2>Event Schedule</h2>
+        <p>Switch between Day 1 and Day 2 to plan your buildathon and presentation slots.</p>
+      </div>
+
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchDay('day1', this)">Day 01 • Kickoff & Build</button>
+        <button class="tab-btn" onclick="switchDay('day2', this)">Day 02 • Finals & Demos</button>
+      </div>
+
+      <div id="day1" class="schedule-panel active">
+        <div class="timeline-item">
+          <div class="time-tag">08:30 AM</div>
+          <div class="timeline-info">
+            <h4>QR Pass Check-In & Breakfast</h4>
+            <p>Scan your digital NEXUS '26 QR pass at the main auditorium desk to collect your badge.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="time-tag">10:00 AM</div>
+          <div class="timeline-info">
+            <h4>Opening Keynote & Problem Statements</h4>
+            <p>Official kickoff, track rules briefing, and live release of hackathon problem tracks.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="time-tag">11:30 AM</div>
+          <div class="timeline-info">
+            <h4>Hacking Begins + Paper Presentations Round 1</h4>
+            <p>24-hour build timer starts while Paper Presentation teams present in Seminar Hall A.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="time-tag">09:00 PM</div>
+          <div class="timeline-info">
+            <h4>Midnight Mentor Checkpoint</h4>
+            <p>1-on-1 architecture review with industry engineers and late-night coffee fuel.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="day2" class="schedule-panel">
+        <div class="timeline-item">
+          <div class="time-tag">09:00 AM</div>
+          <div class="timeline-info">
+            <h4>Code Sprint Championship</h4>
+            <p>90-minute algorithmic battle across C, Java, and Python in the Main Computer Lab.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="time-tag">11:30 AM</div>
+          <div class="timeline-info">
+            <h4>Code Freeze & GitHub Repo Submission</h4>
+            <p>All hackathon teams push final commits and submit live demo links.</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="time-tag">02:00 PM</div>
+          <div class="timeline-info">
+            <h4>Top 10 Live Stage Demos</h4>
+            <p>Finalists pitch working prototypes live to the judging panel (5 mins demo + 3 mins Q&A).</p>
+          </div>
+        </div>
+        <div class="timeline-item">
+          <div class="time-tag">04:30 PM</div>
+          <div class="timeline-info">
+            <h4>Awards Ceremony & Instant Certificates</h4>
+            <p>Winners announced on stage and digital certificates unlocked for all checked-in builders.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Accordion -->
+    <section id="faq" class="section-pad container">
+      <div class="section-head">
+        <h2>Frequently Asked Questions</h2>
+        <p>Everything you need to know before claiming your pass.</p>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-q">Who is eligible to participate? <span>+</span></button>
+          <div class="faq-a">Any undergraduate or postgraduate college student with a valid student ID can register for any track.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">How does the QR entry pass work? <span>+</span></button>
+          <div class="faq-a">Immediately after submitting the registration form, your unique Ticket ID and scannable QR code are generated. Show it on your phone or print it for instant check-in at the venue.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">Can I participate solo or in a team? <span>+</span></button>
+          <div class="faq-a">Code Sprint is solo, Paper Presentation allows 1–2 members, and the 24-Hr Hackathon supports teams of 1–4 builders.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q">Is there any registration fee? <span>+</span></button>
+          <div class="faq-a">Registration is completely free for shortlisted student builders. Meals, Wi-Fi, and workspace power are provided throughout the event.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>NEXUS '26 Tech Symposium & Hackathon Portal • Built with HTML5, CSS3 & Vanilla JS</p>
+    </div>
+  </footer>
+
+  <!-- Registration Modal -->
+  <div class="modal-overlay" id="regModal">
+    <div class="modal-box">
+      <button class="modal-close" id="closeModal">&times;</button>
+      <h2 style="margin-bottom: 6px;">Claim Your Pass</h2>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 22px;">Instant QR ticket generated upon submission.</p>
+      
+      <form id="regForm">
+        <div class="form-group">
+          <label for="fullName">Full Name</label>
+          <input type="text" id="fullName" placeholder="e.g. Madhava R" required />
+        </div>
+        <div class="form-group">
+          <label for="email">College / Personal Email</label>
+          <input type="email" id="email" placeholder="you@college.edu" required />
+        </div>
+        <div class="form-group">
+          <label for="college">College / Institution</label>
+          <input type="text" id="college" placeholder="Enter your college name" required />
+        </div>
+        <div class="form-group">
+          <label for="track">Select Event Track</label>
+          <select id="track" required>
+            <option value="24-Hr Hackathon">01. 24-Hr Hackathon</option>
+            <option value="Paper Presentation">02. Paper Presentation</option>
+            <option value="Code Sprint">03. Code Sprint</option>
+          </select>
+        </div>
+        <button type="submit" class="btn" style="width: 100%; justify-content: center; margin-top: 8px;">Generate QR Ticket →</button>
+      </form>
+    </div>
+  </div>
+<!-- Load Supabase SDK & Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+  
+  <!-- Your existing app.js -->
+  <script src="js/app.js"></script>
+  <script>
+    // 1. Live Countdown Timer (Set to 14 days from now automatically)
+    const targetDate = new Date();
+    targetDate.setDate(targetDate.getDate() + 14);
+
+    function updateCountdown() {
+      const diff = targetDate - new Date();
+      if (diff <= 0) return;
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / 1000 / 60) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('cdDays').textContent = String(d).padStart(2, '0');
+      document.getElementById('cdHours').textContent = String(h).padStart(2, '0');
+      document.getElementById('cdMins').textContent = String(m).padStart(2, '0');
+      document.getElementById('cdSecs').textContent = String(s).padStart(2, '0');
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // 2. Day 1 / Day 2 Schedule Tab Switcher
+    function switchDay(dayId, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.schedule-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(dayId).classList.add('active');
+    }
+
+    // 3. FAQ Accordion Toggle
+    document.querySelectorAll('.faq-q').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        item.classList.toggle('open');
+      });
+    });
+  </script>
+</body>
+</html>

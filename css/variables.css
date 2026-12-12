@@ -1,0 +1,30 @@
+:root {
+  /* 60-30-10 Color Rule */
+  --bg-primary: #0b0f19;       /* Deep slate background (60%) */
+  --bg-card: #131a2a;          /* Elevated card surface (30%) */
+  --accent: #6366f1;           /* Electric Indigo CTA (10%) */
+  --accent-hover: #4f46e5;
+  
+  /* Typography & Borders */
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  
+  /* Spacing & Radius */
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --container-max: 1140px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  line-height: 1.6;
+}

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Certificate of Participation | NEXUS '26</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Georgia', serif; }
+    body {
+      background: #0b0f19; min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 24px;
+    }
+    .cert-frame {
+      width: 100%; max-width: 900px; background: #fffdf9; color: #1e293b;
+      padding: 48px; border: 12px solid #1e1b4b; position: relative;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5); text-align: center;
+    }
+    .cert-inner {
+      border: 2px solid #c7d2fe; padding: 44px 36px;
+    }
+    .org-tag {
+      font-family: system-ui, sans-serif; font-size: 0.85rem; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase; color: #4f46e5; margin-bottom: 16px;
+    }
+    h1 { font-size: 2.8rem; color: #0f172a; letter-spacing: 1px; margin-bottom: 12px; }
+    .sub { font-size: 1.05rem; color: #475569; margin-bottom: 28px; font-style: italic; }
+    .recipient {
+      font-size: 2.3rem; font-weight: bold; color: #312e81;
+      border-bottom: 2px solid #cbd5e1; display: inline-block;
+      padding: 0 36px 8px; margin-bottom: 24px;
+    }
+    .body-text {
+      font-size: 1.1rem; line-height: 1.7; max-width: 660px; margin: 0 auto 44px; color: #334155;
+    }
+    .sig-row {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      max-width: 680px; margin: 0 auto; font-family: system-ui, sans-serif;
+    }
+    .sig-block { text-align: center; }
+    .sig-line { width: 180px; border-top: 1.5px solid #64748b; padding-top: 8px; font-size: 0.85rem; font-weight: 600; }
+    .verify-id { font-family: monospace; font-size: 0.8rem; color: #64748b; }
+    .controls { margin-top: 24px; display: flex; gap: 12px; }
+    .btn {
+      font-family: system-ui, sans-serif; background: #6366f1; color: #fff;
+      border: none; padding: 12px 24px; border-radius: 10px; font-weight: 600;
+      cursor: pointer; font-size: 0.95rem;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .controls { display: none; }
+      .cert-frame { box-shadow: none; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cert-frame">
+    <div class="cert-inner">
+      <div class="org-tag">NEXUS '26 • National Technical Symposium</div>
+      <h1>Certificate of Participation</h1>
+      <p class="sub">This is proudly presented to</p>
+      
+      <div class="recipient" id="cName">Participant Name</div>
+      
+      <p class="body-text">
+        from <strong id="cCollege">Institution Name</strong> for successfully participating and demonstrating technical excellence in <strong id="cTrack">Event Track</strong> at NEXUS '26.
+      </p>
+
+      <div class="sig-row">
+        <div class="sig-block">
+          <div class="sig-line">Faculty Coordinator</div>
+        </div>
+        <div class="verify-id" id="cVerify">ID: NX26-0000</div>
+        <div class="sig-block">
+          <div class="sig-line">Event Chair • NEXUS '26</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" onclick="window.print()">🖨️ Save / Print PDF Certificate</button>
+  </div>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem('nexus_cert_user'));
+    if (!user) {
+      window.location.href = 'admin.html';
+    } else {
+      document.getElementById('cName').textContent = user.name;
+      document.getElementById('cCollege').textContent = user.college;
+      document.getElementById('cTrack').textContent = user.track;
+      document.getElementById('cVerify').textContent = `VERIFIED ID: ${user.id}`;
+    }
+  </script>
+</body>
+</html>
