@@ -1,20 +1,19 @@
-# NEXUS '26 — Smart Event & Hackathon Management Portal
+# Event Pro — Collegiate Hackathon & Symposium Management Portal
 
-A full-stack, mobile-responsive event registration, QR ticketing, and live check-in platform built with zero recurring infrastructure cost.
+A full-stack, mobile-responsive event registration, unique-ID authentication, QR ticketing, and organizer command platform built with HTML5, CSS3, Vanilla JavaScript, and Supabase PostgreSQL.
 
 ## Live Deployment
 - **Public Event Portal:** https://kali-vm.github.io/nexus-26/
-- **QR Ticket Retrieval:** https://kali-vm.github.io/nexus-26/pass.html
-- **Organizer Command Center:** https://kali-vm.github.io/nexus-26/admin.html *(Demo Passcode: `NEXUS2026`)*
+- **Student Portal (Unique ID Login & Sign Up):** https://kali-vm.github.io/nexus-26/student.html
+- **Approved QR Entry Pass Lookup:** https://kali-vm.github.io/nexus-26/pass.html
+- **Staff Command Center:** https://kali-vm.github.io/nexus-26/admin.html
+  - **Master Staff ID:** `STF-0001`
+  - **Email:** `admin@eventpro.edu`
+  - **Passcode:** `EVENTPRO2026`
 
-## Key Features
-- **Responsive Landing Page (`index.html`):** Live countdown timer, competition tracks, prize pool showcase, interactive Day 1/Day 2 schedule tabs, FAQ accordion, and mobile navigation drawer.
-- **Cloud Registration & QR Pass (`pass.html`):** Writes participant records directly to Supabase PostgreSQL, generates unique `NX26-XXXX` IDs with JSON-encoded QR codes, and supports cross-device pass lookup by Ticket ID or Email.
-- **Organizer Command Center (`admin.html`):** Passcode-protected dashboard featuring live KPIs, search/track filtering, mobile card views, CSV export, and real-time **webcam QR code scanning** (`html5-qrcode`).
-- **Automated Digital Certificates (`certificate.html`):** Unlocks verified, print-ready landscape PDF certificates upon check-in.
-
-## Tech Stack
-- **Frontend:** HTML5, CSS3 (Custom Properties, Glassmorphism, Responsive Grid/Flexbox), Vanilla JavaScript (ES6+)
-- **Backend & Database:** Supabase (PostgreSQL + Row-Level Security)
-- **Libraries:** `supabase-js`, `QRCode.js`, `html5-qrcode`
-- **Hosting:** GitHub Pages
+## Core Architecture & Features
+- **Strict Unique ID Authentication (`student.html` & `admin.html`):** Students generate a unique `STU-XXXX` login ID upon signup and must authenticate using **Unique ID + Email + Password**, with built-in self-service password reset. Organizers use `STF-XXXX` credentials and can issue or revoke coordinator IDs.
+- **Dynamic Hackathon & Event Manager (`admin.html`):** Organizers can launch new events with custom seat capacities or take down/restore events live without touching code.
+- **Per-Event Real-Time Seat Availability (`index.html`):** Selecting an event dynamically queries remaining capacity (`total_seats - active_registrations`) for that specific event.
+- **Application Approval & Rejection Workflow:** Student requests enter as `Pending`. Staff can **Approve** (activating the student's QR pass) or **Reject** (automatically releasing the seat back to the event pool).
+- **Webcam QR Check-In & PDF Certificates:** Live camera QR verification (`html5-qrcode`) unlocks print-ready landscape PDF participation certificates (`certificate.html`).
