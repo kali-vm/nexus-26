@@ -81,6 +81,11 @@
       border: 1px solid rgba(15, 23, 42, 0.08); margin-bottom: 10px;
     }
 
+    .timer-row {
+      display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;
+    }
+    .timer-row .form-group { margin-bottom: 0; flex: 1; min-width: 240px; }
+
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-bottom: 28px; }
     .kpi-card {
       background: rgba(255, 255, 255, 0.85); border: 1px solid #fff;
@@ -203,6 +208,20 @@
   </header>
 
   <main class="container">
+    <!-- Countdown Timer Controller -->
+    <div class="section-card">
+      <h2 style="font-size: 1.3rem; margin-bottom: 4px;">Live Countdown Clock Control</h2>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 16px;">Set the exact kickoff date and time displayed on the public Event Pro landing page.</p>
+      
+      <form id="countdownForm" class="timer-row">
+        <div class="form-group">
+          <label for="targetDateTime">Event Kickoff Date & Time</label>
+          <input type="datetime-local" id="targetDateTime" required />
+        </div>
+        <button type="submit" class="btn" style="padding: 12px 20px;">Update Live Timer</button>
+      </form>
+    </div>
+
     <!-- Dynamic Event / Hackathon Manager -->
     <div class="section-card">
       <h2 style="font-size: 1.3rem; margin-bottom: 4px;">Hackathon & Event Manager</h2>
@@ -396,6 +415,31 @@
 
     const activeStaff = JSON.parse(sessionStorage.getItem('eventpro_staff'));
     if (activeStaff) unlockUI(activeStaff);
+
+    // --- Live Countdown Clock Control ---
+    async function loadCountdownSetting() {
+      const { data } = await supabaseClient.from('settings').select('countdown_target').eq('id', 'main_config').single();
+      if (data && data.countdown_target) {
+        const dt = new Date(data.countdown_target);
+        const tzOffset = dt.getTimezoneOffset() * 60000;
+        const localISOTime = new Date(dt - tzOffset).toISOString().slice(0, 16);
+        document.getElementById('targetDateTime').value = localISOTime;
+      }
+    }
+
+    document.getElementById('countdownForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rawVal = document.getElementById('targetDateTime').value;
+      if (!rawVal) return;
+
+      const isoTarget = new Date(rawVal).toISOString();
+      const { error } = await supabaseClient
+        .from('settings')
+        .upsert({ id: 'main_config', countdown_target: isoTarget });
+
+      if (error) return showToast('Failed to update timer: ' + error.message, 'error');
+      showToast('Public countdown timer updated!', 'success');
+    });
 
     // --- Dynamic Event / Hackathon Management ---
     async function loadAdminEvents() {
@@ -662,6 +706,7 @@
 
     document.getElementById('searchInput').addEventListener('input', renderTable);
     document.getElementById('trackFilter').addEventListener('change', renderTable);
+    loadCountdownSetting();
     loadAdminEvents();
     loadStaffAccounts();
     fetchAndRender();
