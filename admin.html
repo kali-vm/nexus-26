@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Organizer Dashboard | NEXUS '26</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%234f46e5'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='28'>N26</text></svg>" />
   <link rel="stylesheet" href="css/variables.css" />
   <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -33,7 +34,7 @@
     .auth-input {
       width: 100%; padding: 13px 16px; border-radius: 12px;
       background: var(--bg-primary); border: 1px solid var(--border-subtle);
-      color: var(--text-main); font-size: 1rem; text-align: center;
+      color: var(--text-main); font-size: 16px; text-align: center;
       letter-spacing: 3px; font-weight: 700; outline: none; margin-bottom: 14px;
     }
     .auth-input:focus { border-color: var(--accent); }
@@ -160,6 +161,30 @@
     }
     .scan-alert.success { display: block; background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
     .scan-alert.error { display: block; background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    /* Mobile Responsive Table-to-Cards & Action Bar */
+    @media (max-width: 768px) {
+      .container { padding: 0 16px; }
+      .nav-wrap { height: auto; padding: 14px 0; flex-direction: column; gap: 12px; align-items: flex-start; }
+      .nav-actions { width: 100%; }
+      .nav-actions .btn { flex: 1 1 calc(50% - 10px); justify-content: center; font-size: 0.82rem; padding: 10px; }
+      .controls input, .controls select { width: 100%; font-size: 16px; }
+      
+      .table-wrap { background: transparent; border: none; }
+      table, thead, tbody, th, td, tr { display: block; }
+      thead { display: none; }
+      tr {
+        background: var(--bg-card); border: 1px solid var(--border-subtle);
+        border-radius: 16px; padding: 16px; margin-bottom: 14px;
+      }
+      td {
+        padding: 6px 0; border-bottom: none;
+        display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      }
+      td:nth-child(2) { flex-direction: column; align-items: flex-start; }
+      .action-group { width: 100%; margin-top: 8px; }
+      .action-group button { flex: 1; justify-content: center; padding: 10px 12px; }
+    }
   </style>
 </head>
 <body>
@@ -260,9 +285,10 @@
   </div>
 
   <script src="js/supabase.js"></script>
+  <script src="js/toast.js"></script>
   <script>
     // --- Organizer Passcode Guard ---
-    const ADMIN_PASSCODE = 'NEXUS2026'; // Change this to your preferred passcode
+    const ADMIN_PASSCODE = 'NEXUS2026';
     const authOverlay = document.getElementById('authOverlay');
     const authForm = document.getElementById('authForm');
     const passcodeInput = document.getElementById('passcodeInput');
@@ -279,6 +305,7 @@
         authOverlay.classList.add('unlocked');
         authError.style.display = 'none';
         passcodeInput.value = '';
+        showToast('Command center unlocked.', 'success');
       } else {
         authError.style.display = 'block';
         passcodeInput.value = '';
@@ -369,7 +396,8 @@
         .update({ checked_in: !currentStatus })
         .eq('id', id);
 
-      if (error) return alert('Update failed: ' + error.message);
+      if (error) return showToast('Update failed: ' + error.message, 'error');
+      showToast(!currentStatus ? `Checked in ${id}` : `Reverted ${id} to pending`, 'success');
       fetchAndRender();
     }
 
@@ -381,7 +409,6 @@
       }
     }
 
-    // Live Webcam QR Scanner Logic
     function openScanner() {
       document.getElementById('scannerModal').classList.add('active');
       const alertBox = document.getElementById('scanResult');
@@ -436,12 +463,13 @@
         { id: 'NX26-' + Math.floor(1000 + Math.random() * 9000), name: 'Vikram Aditya', email: 'vikram@gce.edu', college: 'GCE Salem', track: 'Code Sprint', checked_in: false }
       ];
       const { error } = await supabaseClient.from('registrations').insert(samples);
-      if (error) return alert('Error adding demo data: ' + error.message);
+      if (error) return showToast('Error adding demo data: ' + error.message, 'error');
+      showToast('Added 3 sample participants.', 'success');
       fetchAndRender();
     }
 
     function exportCSV() {
-      if (!cachedList.length) return alert('No data to export!');
+      if (!cachedList.length) return showToast('No data to export.', 'info');
       const headers = ['Ticket ID,Name,Email,College,Track,Checked In'];
       const rows = cachedList.map(p => `${p.id},"${p.name}",${p.email},"${p.college}","${p.track}",${p.checked_in}`);
       const blob = new Blob([headers.concat(rows).join('\n')], { type: 'text/csv' });
@@ -450,6 +478,7 @@
       a.href = url;
       a.download = 'NEXUS26_Cloud_Attendees.csv';
       a.click();
+      showToast('Exported CSV spreadsheet.', 'success');
     }
 
     searchInput.addEventListener('input', renderTable);

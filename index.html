@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEXUS '26 | National Tech Symposium & Hackathon</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%234f46e5'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='28'>N26</text></svg>" />
   <link rel="stylesheet" href="css/variables.css" />
   <style>
     html { scroll-behavior: smooth; }
@@ -170,7 +171,7 @@
       text-align: center; color: var(--text-muted); font-size: 0.86rem;
     }
 
-    /* Registration Modal (16px inputs prevent mobile auto-zoom) */
+    /* Registration Modal */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
       backdrop-filter: blur(8px); display: none; place-items: center;
@@ -458,6 +459,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>
+  <script src="js/toast.js"></script>
   <script src="js/app.js"></script>
   <script>
     // Mobile Drawer Toggle
