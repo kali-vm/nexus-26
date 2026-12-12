@@ -11,21 +11,21 @@
   <style>
     body {
       background:
-        radial-gradient(circle at 10% 5%, rgba(220, 38, 38, 0.12), transparent 40%),
-        radial-gradient(circle at 90% 15%, rgba(2, 132, 199, 0.12), transparent 42%),
+        radial-gradient(circle at 8% 4%, rgba(220, 38, 38, 0.11), transparent 38%),
+        radial-gradient(circle at 92% 12%, rgba(2, 132, 199, 0.11), transparent 40%),
         #f8fafc;
     }
-    .container { max-width: var(--container-max); margin: 0 auto; padding: 0 24px; }
-    
-    /* Staff Unique ID + Email + Password Lock Screen */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    /* Staff Login Overlay */
     .auth-overlay {
       position: fixed; inset: 0; z-index: 999;
-      background: rgba(248, 250, 252, 0.9); backdrop-filter: blur(22px);
+      background: rgba(248, 250, 252, 0.92); backdrop-filter: blur(22px);
       display: grid; place-items: center; padding: 20px; overflow-y: auto;
     }
     .auth-overlay.unlocked { display: none; }
     .auth-card {
-      background: rgba(255, 255, 255, 0.95); border: 1px solid rgba(220, 38, 38, 0.22);
+      background: rgba(255, 255, 255, 0.96); border: 1px solid rgba(220, 38, 38, 0.22);
       border-radius: 24px; width: 100%; max-width: 420px; padding: 32px 28px;
       box-shadow: 0 24px 60px rgba(220, 38, 38, 0.12);
     }
@@ -35,21 +35,23 @@
       font-weight: 700; font-size: 0.82rem; color: #7f1d1d; cursor: pointer;
     }
     .auth-tab.active { background: #fff; color: var(--admin-red); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-    .form-group { margin-bottom: 12px; text-align: left; }
-    .form-group label { display: block; font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
-    .form-group input, .form-group textarea {
-      width: 100%; padding: 11px 14px; border-radius: 10px;
-      background: #f8fafc; border: 1px solid rgba(15, 23, 42, 0.15);
-      color: #0f172a; font-size: 16px; outline: none;
-    }
-    .form-group input:focus, .form-group textarea:focus { border-color: var(--admin-red); }
 
-    /* Navbar */
+    /* Form Inputs */
+    .form-group { margin-bottom: 12px; text-align: left; }
+    .form-group label { display: block; font-size: 0.78rem; font-weight: 700; color: #334155; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; padding: 10px 13px; border-radius: 10px;
+      background: #fff; border: 1px solid rgba(15, 23, 42, 0.15);
+      color: #0f172a; font-size: 15px; outline: none; transition: 0.15s;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--admin-red); box-shadow: 0 0 0 3px var(--admin-red-soft); }
+
+    /* Top Header */
     header {
-      background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px);
       border-bottom: 2px solid rgba(220, 38, 38, 0.22); position: sticky; top: 0; z-index: 100;
     }
-    .nav-wrap { display: flex; justify-content: space-between; align-items: center; height: 72px; }
+    .nav-wrap { display: flex; justify-content: space-between; align-items: center; height: 70px; gap: 12px; }
     .logo { font-weight: 800; font-size: 1.35rem; text-decoration: none; color: #0f172a; display: flex; align-items: center; gap: 8px; }
     .logo span { color: var(--admin-red); }
     .admin-pill {
@@ -58,95 +60,127 @@
     }
     .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
+    /* Workspace Navigation Tabs */
+    .ws-tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding: 16px 0 0;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08); margin-bottom: 24px;
+    }
+    .ws-tab {
+      background: transparent; border: none; border-bottom: 3px solid transparent;
+      padding: 10px 16px; font-weight: 700; font-size: 0.9rem; color: var(--text-muted);
+      cursor: pointer; white-space: nowrap; transition: 0.2s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .ws-tab:hover { color: #0f172a; }
+    .ws-tab.active { color: var(--admin-red); border-bottom-color: var(--admin-red); }
+    .tab-badge {
+      background: var(--admin-red-soft); color: var(--admin-red);
+      font-size: 0.72rem; padding: 2px 7px; border-radius: 99px; font-weight: 800;
+    }
+
+    .ws-panel { display: none; animation: fadeIn 0.2s ease; }
+    .ws-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Buttons */
     .btn {
       background: var(--admin-red); color: #fff; border: none;
       padding: 10px 15px; border-radius: 10px; font-weight: 700;
-      cursor: pointer; font-size: 0.86rem; text-decoration: none; transition: 0.2s;
+      cursor: pointer; font-size: 0.85rem; text-decoration: none; transition: 0.2s;
       display: inline-flex; align-items: center; gap: 6px;
     }
     .btn:hover { background: var(--admin-red-hover); }
+    .btn-green { background: var(--accent-green); }
+    .btn-green:hover { background: #047857; }
     .btn-outline { background: #fff; border: 1px solid rgba(15, 23, 42, 0.14); color: #0f172a; }
     .btn-outline:hover { border-color: var(--admin-red); color: var(--admin-red); }
 
-    main { padding: 36px 0 80px; }
+    /* Cards & Grids */
     .section-card {
-      background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px);
       border: 1px solid #fff; border-radius: 20px; padding: 24px;
-      box-shadow: var(--shadow-glass); margin-bottom: 28px;
+      box-shadow: var(--shadow-glass); margin-bottom: 24px;
     }
-    .event-mgr-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 24px; align-items: start; }
-    .event-list-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 14px; border-radius: 14px; background: #f8fafc;
+    .split-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 24px; align-items: start; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi-card {
+      background: rgba(255, 255, 255, 0.88); border: 1px solid #fff;
+      padding: 20px; border-radius: 18px; box-shadow: var(--shadow-glass);
+    }
+    .kpi-label { font-size: 0.76rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi-value { font-size: 2rem; font-weight: 800; margin-top: 4px; color: #0f172a; }
+
+    /* Per-Event Seat Occupancy Bars */
+    .occ-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .occ-card {
+      background: #fff; border: 1px solid rgba(15, 23, 42, 0.08);
+      padding: 16px 18px; border-radius: 16px;
+    }
+    .occ-bar-bg { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 10px; }
+    .occ-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent-green), var(--accent-blue)); border-radius: 99px; transition: 0.3s; }
+
+    /* Event & Staff List Cards */
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 14px 16px; border-radius: 14px; background: #f8fafc;
       border: 1px solid rgba(15, 23, 42, 0.08); margin-bottom: 10px;
     }
 
-    .timer-row {
-      display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;
-    }
-    .timer-row .form-group { margin-bottom: 0; flex: 1; min-width: 240px; }
-
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; margin-bottom: 28px; }
-    .kpi-card {
-      background: rgba(255, 255, 255, 0.85); border: 1px solid #fff;
-      padding: 20px; border-radius: 18px; box-shadow: var(--shadow-glass);
-    }
-    .kpi-label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
-    .kpi-value { font-size: 2rem; font-weight: 800; margin-top: 4px; color: #0f172a; }
-
-    .controls { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    /* Filter Toolbar */
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
     .controls input, .controls select {
       background: #fff; border: 1px solid rgba(15, 23, 42, 0.14);
-      color: #0f172a; padding: 11px 14px; border-radius: 11px; font-size: 0.92rem; outline: none;
+      color: #0f172a; padding: 10px 14px; border-radius: 11px; font-size: 0.9rem; outline: none;
     }
     .controls input { flex: 1; min-width: 220px; }
 
+    /* Tables */
     .table-wrap {
-      background: rgba(255, 255, 255, 0.88); border: 1px solid #fff;
+      background: rgba(255, 255, 255, 0.92); border: 1px solid #fff;
       border-radius: 20px; overflow-x: auto; box-shadow: var(--shadow-glass);
     }
     table { width: 100%; border-collapse: collapse; text-align: left; }
-    th, td { padding: 14px 16px; border-bottom: 1px solid rgba(15, 23, 42, 0.07); font-size: 0.9rem; }
-    th { color: var(--text-muted); font-weight: 700; font-size: 0.76rem; text-transform: uppercase; background: #f8fafc; }
+    th, td { padding: 13px 16px; border-bottom: 1px solid rgba(15, 23, 42, 0.07); font-size: 0.88rem; }
+    th { color: var(--text-muted); font-weight: 700; font-size: 0.74rem; text-transform: uppercase; background: #f8fafc; }
+    tr:hover td { background: rgba(15, 23, 42, 0.015); }
 
-    .badge-status { display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; }
+    .badge-status { display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; }
     .st-approved { background: var(--accent-green-soft); color: #047857; }
     .st-pending { background: rgba(245, 158, 11, 0.15); color: #b45309; }
     .st-rejected { background: var(--admin-red-soft); color: var(--admin-red); }
 
     .act-btn {
-      padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700;
+      padding: 6px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700;
       cursor: pointer; border: 1px solid transparent; transition: 0.15s;
     }
     .act-approve { background: var(--accent-green-soft); color: #047857; border-color: rgba(5, 150, 105, 0.3); }
     .act-approve:hover { background: var(--accent-green); color: #fff; }
     .act-reject { background: var(--admin-red-soft); color: var(--admin-red); border-color: rgba(220, 38, 38, 0.3); }
     .act-reject:hover { background: var(--admin-red); color: #fff; }
+    .act-blue { background: var(--accent-blue-soft); color: #0369a1; border-color: rgba(2, 132, 199, 0.3); }
+    .act-blue:hover { background: var(--accent-blue); color: #fff; }
     .act-delete { background: #f1f5f9; color: #334155; border-color: rgba(15, 23, 42, 0.15); }
     .act-delete:hover { background: #0f172a; color: #fff; }
-    .act-cert { background: var(--accent-blue-soft); color: #0369a1; border-color: rgba(2, 132, 199, 0.3); }
 
+    /* QR Scanner Modal */
     .scanner-overlay {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
       backdrop-filter: blur(10px); display: none; place-items: center; z-index: 250; padding: 20px;
     }
     .scanner-overlay.active { display: grid; }
-    .scanner-box {
-      background: #fff; border-radius: 22px; width: 100%; max-width: 420px; padding: 26px; text-align: center;
-    }
+    .scanner-box { background: #fff; border-radius: 22px; width: 100%; max-width: 420px; padding: 26px; text-align: center; }
     #qrReader { width: 100%; border-radius: 12px; overflow: hidden; margin: 14px 0; }
     .scan-alert { padding: 10px; border-radius: 10px; font-size: 0.88rem; font-weight: 700; margin-top: 10px; display: none; }
     .scan-alert.success { display: block; background: var(--accent-green-soft); color: #047857; }
     .scan-alert.error { display: block; background: var(--admin-red-soft); color: var(--admin-red); }
 
-    @media (max-width: 820px) {
-      .event-mgr-grid { grid-template-columns: 1fr; }
-      .nav-wrap { height: auto; padding: 14px 0; flex-direction: column; gap: 10px; align-items: flex-start; }
+    @media (max-width: 860px) {
+      .split-grid { grid-template-columns: 1fr; }
+      .nav-wrap { height: auto; padding: 12px 0; flex-direction: column; align-items: flex-start; }
     }
   </style>
 </head>
 <body>
-  <!-- Staff Authentication Overlay -->
+  <!-- Staff Login Overlay -->
   <div class="auth-overlay" id="authOverlay">
     <div class="auth-card">
       <h2 style="margin-bottom: 4px; color: #0f172a;">Event <span style="color: var(--admin-red);">Pro</span> Staff</h2>
@@ -195,6 +229,7 @@
     </div>
   </div>
 
+  <!-- Top Bar -->
   <header>
     <div class="container nav-wrap">
       <a href="index.html" class="logo">Event <span>Pro</span> <span class="admin-pill" id="staffBadge">● STAFF</span></a>
@@ -207,133 +242,202 @@
     </div>
   </header>
 
-  <main class="container">
-    <!-- Countdown Timer Controller -->
-    <div class="section-card">
-      <h2 style="font-size: 1.3rem; margin-bottom: 4px;">Live Countdown Clock Control</h2>
-      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 16px;">Set the exact kickoff date and time displayed on the public Event Pro landing page.</p>
-      
-      <form id="countdownForm" class="timer-row">
-        <div class="form-group">
-          <label for="targetDateTime">Event Kickoff Date & Time</label>
-          <input type="datetime-local" id="targetDateTime" required />
-        </div>
-        <button type="submit" class="btn" style="padding: 12px 20px;">Update Live Timer</button>
-      </form>
+  <main class="container" style="padding-bottom: 80px;">
+    <!-- Workspace Tabs -->
+    <div class="ws-tabs">
+      <button class="ws-tab active" onclick="switchWorkspace('wsApprovals', this)">
+        Approvals & Check-In <span class="tab-badge" id="pendingTabBadge">0</span>
+      </button>
+      <button class="ws-tab" onclick="switchWorkspace('wsEvents', this)">
+        Events & Countdown Timer
+      </button>
+      <button class="ws-tab" onclick="switchWorkspace('wsStudents', this)">
+        Registered Students <span class="tab-badge" id="studentsTabBadge" style="background: var(--accent-blue-soft); color: var(--accent-blue);">0</span>
+      </button>
+      <button class="ws-tab" onclick="switchWorkspace('wsStaff', this)">
+        Staff & Broadcasts
+      </button>
     </div>
 
-    <!-- Dynamic Event / Hackathon Manager -->
-    <div class="section-card">
-      <h2 style="font-size: 1.3rem; margin-bottom: 4px;">Hackathon & Event Manager</h2>
-      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 20px;">Add new events with individual seat capacities, or take down/restore events live.</p>
+    <!-- TAB 1: APPROVALS & CHECK-IN -->
+    <section id="wsApprovals" class="ws-panel active">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Applications</div>
+          <div class="kpi-value" id="totalCount">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Approved Passes</div>
+          <div class="kpi-value" id="approvedCount" style="color: var(--accent-green);">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pending Review</div>
+          <div class="kpi-value" id="pendingCount" style="color: #d97706;">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Checked In at Venue</div>
+          <div class="kpi-value" id="checkedInCount" style="color: var(--accent-blue);">0</div>
+        </div>
+      </div>
 
-      <div class="event-mgr-grid">
-        <form id="addEventForm" style="background: #f8fafc; padding: 18px; border-radius: 16px; border: 1px solid rgba(15,23,42,0.08);">
-          <h4 style="margin-bottom: 12px;">+ Launch New Hackathon / Event</h4>
-          <div class="form-group">
-            <label>Event Title</label>
-            <input type="text" id="evTitle" placeholder="e.g. AI Innovation Jam" required />
+      <!-- Live Per-Event Seat Occupancy Bars -->
+      <div class="occ-grid" id="occupancyGrid"></div>
+
+      <!-- Filter & Bulk Action Toolbar -->
+      <div class="controls">
+        <input type="text" id="searchInput" placeholder="Search by Name, Student ID (STU-...), Pass ID, or College..." />
+        <select id="trackFilter"><option value="ALL">All Events</option></select>
+        <select id="statusFilter">
+          <option value="ALL">All Statuses</option>
+          <option value="pending">Pending Only</option>
+          <option value="approved">Approved Only</option>
+          <option value="rejected">Rejected Only</option>
+        </select>
+        <button class="btn btn-green" onclick="approveAllPending()">✓ Approve All Pending</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pass / Student ID</th>
+              <th>Participant</th>
+              <th>Event</th>
+              <th>Approval</th>
+              <th>Venue Check-In</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="attendeeTable">
+            <tr><td colspan="6" style="text-align: center; padding: 32px; color: var(--text-muted);">Loading applications...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: EVENTS & COUNTDOWN TIMER -->
+    <section id="wsEvents" class="ws-panel">
+      <div class="section-card">
+        <h3 style="margin-bottom: 4px;">Live Countdown Clock Control</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 16px;">Set the exact kickoff date and time displayed on the public landing page.</p>
+        <form id="countdownForm" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
+          <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 240px;">
+            <label for="targetDateTime">Event Kickoff Date & Time</label>
+            <input type="datetime-local" id="targetDateTime" required />
           </div>
-          <div class="form-group">
-            <label>Track Tag</label>
-            <input type="text" id="evTag" placeholder="e.g. TRACK // 04" required />
-          </div>
-          <div class="form-group">
-            <label>Event Seat Capacity</label>
-            <input type="number" id="evSeats" min="1" value="100" required />
-          </div>
-          <div class="form-group">
-            <label>Short Description</label>
-            <textarea id="evDesc" rows="2" placeholder="Brief rules & focus area..." required></textarea>
-          </div>
-          <button type="submit" class="btn" style="width: 100%; justify-content: center;">Publish Event Live</button>
+          <button type="submit" class="btn" style="padding: 11px 20px;">Update Live Timer</button>
         </form>
+      </div>
 
-        <div>
-          <h4 style="margin-bottom: 12px;">Published Events</h4>
-          <div id="adminEventsList">Loading events...</div>
+      <div class="section-card">
+        <h3 style="margin-bottom: 4px;">Hackathon & Event Manager</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 20px;">Create new events, edit seat capacities, take down events, or delete them permanently.</p>
+
+        <div class="split-grid">
+          <form id="addEventForm" style="background: #f8fafc; padding: 18px; border-radius: 16px; border: 1px solid rgba(15,23,42,0.08);">
+            <h4 style="margin-bottom: 12px;">+ Launch New Event</h4>
+            <div class="form-group">
+              <label>Event Title</label>
+              <input type="text" id="evTitle" placeholder="e.g. AI Innovation Jam" required />
+            </div>
+            <div class="form-group">
+              <label>Track Tag</label>
+              <input type="text" id="evTag" placeholder="e.g. TRACK // 04" required />
+            </div>
+            <div class="form-group">
+              <label>Event Seat Capacity</label>
+              <input type="number" id="evSeats" min="1" value="100" required />
+            </div>
+            <div class="form-group">
+              <label>Short Description</label>
+              <textarea id="evDesc" rows="2" placeholder="Brief rules & focus area..." required></textarea>
+            </div>
+            <button type="submit" class="btn" style="width: 100%; justify-content: center;">Publish Event Live</button>
+          </form>
+
+          <div>
+            <h4 style="margin-bottom: 12px;">Published Events</h4>
+            <div id="adminEventsList">Loading events...</div>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Staff / Coordinator Access Manager -->
-    <div class="section-card">
-      <h2 style="font-size: 1.3rem; margin-bottom: 4px;">Staff & Coordinator Access</h2>
-      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 20px;">Generate unique <code>STF-XXXX</code> credentials for co-organizers or check-in volunteers.</p>
+    <!-- TAB 3: REGISTERED STUDENTS DIRECTORY -->
+    <section id="wsStudents" class="ws-panel">
+      <div class="section-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <h3 style="margin-bottom: 2px;">Student Accounts Directory</h3>
+            <p style="color: var(--text-muted); font-size: 0.88rem;">All registered student accounts and their Unique Login IDs.</p>
+          </div>
+          <input type="text" id="studentSearchInput" placeholder="Search students by ID, Name, Email, or College..." style="padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(15,23,42,0.14); min-width: 260px;" />
+        </div>
 
-      <div class="event-mgr-grid">
-        <form id="addStaffForm" style="background: #f8fafc; padding: 18px; border-radius: 16px; border: 1px solid rgba(15,23,42,0.08);">
-          <h4 style="margin-bottom: 12px;">+ Issue New Staff Unique ID</h4>
-          <div class="form-group">
-            <label>Staff / Coordinator Name</label>
-            <input type="text" id="newStaffName" placeholder="e.g. Arjun Karthik" required />
-          </div>
-          <div class="form-group">
-            <label>Staff Email</label>
-            <input type="email" id="newStaffEmail" placeholder="coord@eventpro.edu" required />
-          </div>
-          <div class="form-group">
-            <label>Initial Password</label>
-            <input type="password" id="newStaffPass" placeholder="Set temporary password" required />
-          </div>
-          <button type="submit" class="btn" style="width: 100%; justify-content: center;">Generate Staff ID</button>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Student Unique ID</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>College</th>
+                <th>Joined</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="studentsDirectoryTable">
+              <tr><td colspan="6" style="text-align: center; padding: 28px; color: var(--text-muted);">Loading student directory...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: STAFF ACCOUNTS & LIVE ANNOUNCEMENT -->
+    <section id="wsStaff" class="ws-panel">
+      <div class="section-card">
+        <h3 style="margin-bottom: 4px;">Live Site Announcement Banner</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 14px;">Broadcast a live notice (e.g., room changes, submission deadlines) across the public portal.</p>
+        <form id="bannerForm" style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <input type="text" id="bannerInput" placeholder="Leave empty to hide banner, or type message..." style="flex: 1; min-width: 260px; padding: 11px 14px; border-radius: 10px; border: 1px solid rgba(15,23,42,0.15);" />
+          <button type="submit" class="btn">Save Banner</button>
+          <button type="button" class="btn btn-outline" onclick="clearBanner()">Clear</button>
         </form>
+      </div>
 
-        <div>
-          <h4 style="margin-bottom: 12px;">Active Staff Accounts</h4>
-          <div id="staffAccountsList">Loading staff...</div>
+      <div class="section-card">
+        <h3 style="margin-bottom: 4px;">Staff & Coordinator Access</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 20px;">Issue unique <code>STF-XXXX</code> credentials for co-organizers or check-in volunteers.</p>
+
+        <div class="split-grid">
+          <form id="addStaffForm" style="background: #f8fafc; padding: 18px; border-radius: 16px; border: 1px solid rgba(15,23,42,0.08);">
+            <h4 style="margin-bottom: 12px;">+ Issue New Staff Unique ID</h4>
+            <div class="form-group">
+              <label>Staff Name</label>
+              <input type="text" id="newStaffName" placeholder="e.g. Arjun Karthik" required />
+            </div>
+            <div class="form-group">
+              <label>Staff Email</label>
+              <input type="email" id="newStaffEmail" placeholder="coord@eventpro.edu" required />
+            </div>
+            <div class="form-group">
+              <label>Initial Password</label>
+              <input type="password" id="newStaffPass" placeholder="Set temporary password" required />
+            </div>
+            <button type="submit" class="btn" style="width: 100%; justify-content: center;">Generate Staff ID</button>
+          </form>
+
+          <div>
+            <h4 style="margin-bottom: 12px;">Active Staff Accounts</h4>
+            <div id="staffAccountsList">Loading staff...</div>
+          </div>
         </div>
       </div>
-    </div>
-
-    <!-- KPI Cards -->
-    <div class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-label">Total Applications</div>
-        <div class="kpi-value" id="totalCount">0</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Approved Passes</div>
-        <div class="kpi-value" id="approvedCount" style="color: var(--accent-green);">0</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Pending Review</div>
-        <div class="kpi-value" id="pendingCount" style="color: #d97706;">0</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Checked In at Venue</div>
-        <div class="kpi-value" id="checkedInCount" style="color: var(--accent-blue);">0</div>
-      </div>
-    </div>
-
-    <!-- Search & Filter -->
-    <div class="controls">
-      <input type="text" id="searchInput" placeholder="Search by Name, Student ID (STU-...), Pass ID, or College..." />
-      <select id="trackFilter">
-        <option value="ALL">All Events</option>
-      </select>
-    </div>
-
-    <!-- Student Applications Table -->
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Pass / Student ID</th>
-            <th>Participant</th>
-            <th>Event</th>
-            <th>Approval</th>
-            <th>Venue Check-In</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody id="attendeeTable">
-          <tr><td colspan="6" style="text-align: center; padding: 32px; color: var(--text-muted);">Loading applications...</td></tr>
-        </tbody>
-      </table>
-    </div>
+    </section>
   </main>
 
+  <!-- QR Scanner Modal -->
   <div class="scanner-overlay" id="scannerModal">
     <div class="scanner-box">
       <h3>Scan Approved QR Pass</h3>
@@ -346,6 +450,15 @@
   <script src="js/supabase.js"></script>
   <script src="js/toast.js"></script>
   <script>
+    // Workspace Tab Switcher
+    function switchWorkspace(panelId, btn) {
+      document.querySelectorAll('.ws-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.ws-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(panelId).classList.add('active');
+    }
+
+    // Staff Auth Tabs
     function switchStaffTab(mode, btn) {
       document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
       btn.classList.add('active');
@@ -373,7 +486,7 @@
 
       sessionStorage.setItem('eventpro_staff', JSON.stringify(data[0]));
       unlockUI(data[0]);
-      showToast('Staff access granted: ' + data[0].name, 'success');
+      showToast('Welcome, ' + data[0].name, 'success');
     });
 
     document.getElementById('staffResetForm').addEventListener('submit', async (e) => {
@@ -389,15 +502,9 @@
         .ilike('email', email)
         .limit(1);
 
-      if (!data || data.length === 0) {
-        return showToast('Staff Unique ID and Email do not match.', 'error');
-      }
+      if (!data || data.length === 0) return showToast('Staff Unique ID and Email do not match.', 'error');
 
-      const { error } = await supabaseClient
-        .from('staff_accounts')
-        .update({ password: newPass })
-        .eq('staff_id', staffId);
-
+      const { error } = await supabaseClient.from('staff_accounts').update({ password: newPass }).eq('staff_id', staffId);
       if (error) return showToast('Reset failed: ' + error.message, 'error');
       showToast('Staff password updated!', 'success');
       switchStaffTab('login', document.querySelectorAll('.auth-tab')[0]);
@@ -416,14 +523,17 @@
     const activeStaff = JSON.parse(sessionStorage.getItem('eventpro_staff'));
     if (activeStaff) unlockUI(activeStaff);
 
-    // --- Live Countdown Clock Control ---
-    async function loadCountdownSetting() {
-      const { data } = await supabaseClient.from('settings').select('countdown_target').eq('id', 'main_config').single();
-      if (data && data.countdown_target) {
+    // --- Settings: Countdown & Announcement Banner ---
+    async function loadSettings() {
+      const { data } = await supabaseClient.from('settings').select('*').eq('id', 'main_config').single();
+      if (!data) return;
+      if (data.countdown_target) {
         const dt = new Date(data.countdown_target);
         const tzOffset = dt.getTimezoneOffset() * 60000;
-        const localISOTime = new Date(dt - tzOffset).toISOString().slice(0, 16);
-        document.getElementById('targetDateTime').value = localISOTime;
+        document.getElementById('targetDateTime').value = new Date(dt - tzOffset).toISOString().slice(0, 16);
+      }
+      if (data.banner_text) {
+        document.getElementById('bannerInput').value = data.banner_text;
       }
     }
 
@@ -431,28 +541,38 @@
       e.preventDefault();
       const rawVal = document.getElementById('targetDateTime').value;
       if (!rawVal) return;
-
-      const isoTarget = new Date(rawVal).toISOString();
-      const { error } = await supabaseClient
-        .from('settings')
-        .upsert({ id: 'main_config', countdown_target: isoTarget });
-
-      if (error) return showToast('Failed to update timer: ' + error.message, 'error');
-      showToast('Public countdown timer updated!', 'success');
+      const { error } = await supabaseClient.from('settings').upsert({ id: 'main_config', countdown_target: new Date(rawVal).toISOString() });
+      if (error) return showToast('Timer update failed: ' + error.message, 'error');
+      showToast('Live countdown clock updated!', 'success');
     });
 
-    // --- Dynamic Event / Hackathon Management ---
+    document.getElementById('bannerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = document.getElementById('bannerInput').value.trim();
+      const { error } = await supabaseClient.from('settings').update({ banner_text: text }).eq('id', 'main_config');
+      if (error) return showToast('Run the banner SQL column first: ' + error.message, 'error');
+      showToast(text ? 'Announcement banner published!' : 'Banner cleared.', 'success');
+    });
+
+    async function clearBanner() {
+      document.getElementById('bannerInput').value = '';
+      await supabaseClient.from('settings').update({ banner_text: '' }).eq('id', 'main_config');
+      showToast('Banner hidden.', 'info');
+    }
+
+    // --- Events Management ---
+    let cachedEvents = [];
     async function loadAdminEvents() {
       const { data } = await supabaseClient.from('events').select('*').order('created_at', { ascending: true });
+      cachedEvents = data || [];
       const listEl = document.getElementById('adminEventsList');
       const filterEl = document.getElementById('trackFilter');
-      if (!data) return;
 
       filterEl.innerHTML = `<option value="ALL">All Events</option>` +
-        data.map(ev => `<option value="${ev.title}">${ev.title}</option>`).join('');
+        cachedEvents.map(ev => `<option value="${ev.title}">${ev.title}</option>`).join('');
 
-      listEl.innerHTML = data.map(ev => `
-        <div class="event-list-item">
+      listEl.innerHTML = cachedEvents.map(ev => `
+        <div class="list-item">
           <div>
             <div style="font-weight: 800; color: #0f172a;">
               ${ev.title}
@@ -462,13 +582,17 @@
             </div>
             <div style="font-size: 0.82rem; color: var(--text-muted);">${ev.tag} • Capacity: <strong>${ev.total_seats} seats</strong></div>
           </div>
-          <div style="display: flex; gap: 6px;">
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button class="act-btn act-blue" onclick="editEventSeats('${ev.id}', ${ev.total_seats})">Edit Seats</button>
             <button class="act-btn ${ev.is_active ? 'act-reject' : 'act-approve'}" onclick="toggleEventStatus('${ev.id}', ${ev.is_active})">
-              ${ev.is_active ? 'Take Down' : 'Restore Live'}
+              ${ev.is_active ? 'Take Down' : 'Restore'}
             </button>
+            <button class="act-btn act-delete" onclick="deleteEvent('${ev.id}', '${ev.title}')">🗑</button>
           </div>
         </div>
       `).join('');
+
+      renderOccupancyBars();
     }
 
     document.getElementById('addEventForm').addEventListener('submit', async (e) => {
@@ -481,29 +605,87 @@
         description: document.getElementById('evDesc').value.trim(),
         is_active: true
       };
-
       const { error } = await supabaseClient.from('events').insert([newEvent]);
-      if (error) return showToast('Error adding event: ' + error.message, 'error');
+      if (error) return showToast('Error: ' + error.message, 'error');
       e.target.reset();
-      showToast('Event "' + newEvent.title + '" is now live!', 'success');
+      showToast('Published "' + newEvent.title + '" live!', 'success');
       loadAdminEvents();
     });
+
+    async function editEventSeats(id, currentSeats) {
+      const val = prompt('Enter new seat capacity:', currentSeats);
+      if (!val || isNaN(val) || parseInt(val, 10) < 1) return;
+      const { error } = await supabaseClient.from('events').update({ total_seats: parseInt(val, 10) }).eq('id', id);
+      if (error) return showToast('Update failed: ' + error.message, 'error');
+      showToast('Seat capacity updated.', 'success');
+      loadAdminEvents();
+    }
 
     async function toggleEventStatus(id, currentActive) {
       const { error } = await supabaseClient.from('events').update({ is_active: !currentActive }).eq('id', id);
       if (error) return showToast('Update failed: ' + error.message, 'error');
-      showToast(!currentActive ? 'Event restored to public portal.' : 'Event taken down from public portal.', 'info');
+      showToast(!currentActive ? 'Event is now live.' : 'Event taken down.', 'info');
       loadAdminEvents();
     }
 
-    // --- Staff Account Management ---
+    async function deleteEvent(id, title) {
+      if (!confirm(`Permanently delete event "${title}"?`)) return;
+      const { error } = await supabaseClient.from('events').delete().eq('id', id);
+      if (error) return showToast('Delete failed: ' + error.message, 'error');
+      showToast(`Deleted event "${title}".`, 'success');
+      loadAdminEvents();
+    }
+
+    // --- Student Directory ---
+    let cachedStudents = [];
+    async function loadStudentsDirectory() {
+      const { data } = await supabaseClient.from('student_accounts').select('*').order('created_at', { ascending: false });
+      cachedStudents = data || [];
+      document.getElementById('studentsTabBadge').textContent = cachedStudents.length;
+      renderStudentsTable();
+    }
+
+    function renderStudentsTable() {
+      const q = document.getElementById('studentSearchInput').value.toLowerCase();
+      const filtered = cachedStudents.filter(s =>
+        s.student_id.toLowerCase().includes(q) ||
+        s.name.toLowerCase().includes(q) ||
+        s.email.toLowerCase().includes(q) ||
+        s.college.toLowerCase().includes(q)
+      );
+      const tbody = document.getElementById('studentsDirectoryTable');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 28px; color: var(--text-muted);">No matching students.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(s => `
+        <tr>
+          <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--accent-blue);">${s.student_id}</td>
+          <td style="font-weight: 700;">${s.name}</td>
+          <td>${s.email}</td>
+          <td>${s.college}</td>
+          <td style="color: var(--text-muted); font-size: 0.82rem;">${new Date(s.created_at).toLocaleDateString()}</td>
+          <td><button class="act-btn act-delete" onclick="deleteStudentAccount('${s.student_id}')">Remove</button></td>
+        </tr>
+      `).join('');
+    }
+
+    async function deleteStudentAccount(studentId) {
+      if (!confirm(`Remove student account ${studentId}?`)) return;
+      const { error } = await supabaseClient.from('student_accounts').delete().eq('student_id', studentId);
+      if (error) return showToast('Failed: ' + error.message, 'error');
+      showToast(`Removed student ${studentId}.`, 'info');
+      loadStudentsDirectory();
+    }
+
+    // --- Staff Accounts ---
     async function loadStaffAccounts() {
       const { data } = await supabaseClient.from('staff_accounts').select('staff_id, name, email').order('created_at', { ascending: true });
       const el = document.getElementById('staffAccountsList');
       if (!data) return;
 
       el.innerHTML = data.map(s => `
-        <div class="event-list-item">
+        <div class="list-item">
           <div>
             <div style="font-weight: 800; color: #0f172a;">
               ${s.name}
@@ -525,34 +707,48 @@
         email: document.getElementById('newStaffEmail').value.trim().toLowerCase(),
         password: document.getElementById('newStaffPass').value
       };
-
       const { error } = await supabaseClient.from('staff_accounts').insert([payload]);
-      if (error) return showToast('Error creating staff: ' + error.message, 'error');
+      if (error) return showToast('Error: ' + error.message, 'error');
       e.target.reset();
-      showToast(`Created Staff ID ${staff_id} for ${payload.name}`, 'success');
+      showToast(`Created Staff ID ${staff_id}`, 'success');
       loadStaffAccounts();
     });
 
     async function removeStaff(staffId) {
       const { error } = await supabaseClient.from('staff_accounts').delete().eq('staff_id', staffId);
       if (error) return showToast('Revoke failed: ' + error.message, 'error');
-      showToast('Revoked access for ' + staffId, 'info');
+      showToast('Revoked ' + staffId, 'info');
       loadStaffAccounts();
     }
 
-    // --- Student Requests & Realtime Stream ---
+    // --- Registrations, Occupancy Bars & Approvals ---
     let cachedList = [];
     let html5QrCode = null;
 
     async function fetchAndRender() {
-      const { data, error } = await supabaseClient
-        .from('registrations')
-        .select('*')
-        .order('created_at', { ascending: false });
-
+      const { data, error } = await supabaseClient.from('registrations').select('*').order('created_at', { ascending: false });
       if (error) return;
       cachedList = data || [];
       renderTable();
+      renderOccupancyBars();
+    }
+
+    function renderOccupancyBars() {
+      const grid = document.getElementById('occupancyGrid');
+      if (!grid || !cachedEvents.length) return;
+      grid.innerHTML = cachedEvents.map(ev => {
+        const filled = cachedList.filter(r => r.track === ev.title && r.status !== 'rejected').length;
+        const pct = Math.min(100, Math.round((filled / ev.total_seats) * 100));
+        return `
+          <div class="occ-card">
+            <div style="display: flex; justify-content: space-between; font-size: 0.86rem; font-weight: 700;">
+              <span>${ev.title}</span>
+              <span style="color: var(--accent-blue);">${filled} / ${ev.total_seats}</span>
+            </div>
+            <div class="occ-bar-bg"><div class="occ-bar-fill" style="width: ${pct}%;"></div></div>
+          </div>
+        `;
+      }).join('');
     }
 
     supabaseClient
@@ -568,19 +764,24 @@
     function renderTable() {
       const query = document.getElementById('searchInput').value.toLowerCase();
       const selectedTrack = document.getElementById('trackFilter').value;
+      const selectedStatus = document.getElementById('statusFilter').value;
 
+      const pendingTotal = cachedList.filter(p => (p.status || 'pending') === 'pending').length;
       document.getElementById('totalCount').textContent = cachedList.length;
       document.getElementById('approvedCount').textContent = cachedList.filter(p => p.status === 'approved').length;
-      document.getElementById('pendingCount').textContent = cachedList.filter(p => (p.status || 'pending') === 'pending').length;
+      document.getElementById('pendingCount').textContent = pendingTotal;
+      document.getElementById('pendingTabBadge').textContent = pendingTotal;
       document.getElementById('checkedInCount').textContent = cachedList.filter(p => p.checked_in).length;
 
       const filtered = cachedList.filter(p => {
+        const st = p.status || 'pending';
         const matchesSearch = p.name.toLowerCase().includes(query) ||
                               p.id.toLowerCase().includes(query) ||
                               (p.student_id || '').toLowerCase().includes(query) ||
                               p.college.toLowerCase().includes(query);
         const matchesTrack = selectedTrack === 'ALL' || p.track === selectedTrack;
-        return matchesSearch && matchesTrack;
+        const matchesStatus = selectedStatus === 'ALL' || st === selectedStatus;
+        return matchesSearch && matchesTrack && matchesStatus;
       });
 
       const tbody = document.getElementById('attendeeTable');
@@ -613,8 +814,8 @@
               <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                 ${st !== 'approved' ? `<button class="act-btn act-approve" onclick="setApplicationStatus('${p.id}', 'approved')">Approve</button>` : ''}
                 ${st !== 'rejected' ? `<button class="act-btn act-reject" onclick="setApplicationStatus('${p.id}', 'rejected')">Reject</button>` : ''}
-                ${p.checked_in ? `<button class="act-btn act-cert" onclick="openCertificate('${p.id}')">🎓 Cert</button>` : ''}
-                <button class="act-btn act-delete" onclick="deleteRegistration('${p.id}')">🗑 Delete</button>
+                ${p.checked_in ? `<button class="act-btn act-blue" onclick="openCertificate('${p.id}')">🎓 Cert</button>` : ''}
+                <button class="act-btn act-delete" onclick="deleteRegistration('${p.id}')">🗑</button>
               </div>
             </td>
           </tr>
@@ -625,10 +826,20 @@
     async function setApplicationStatus(id, newStatus) {
       const updates = { status: newStatus };
       if (newStatus === 'rejected') updates.checked_in = false;
-
       const { error } = await supabaseClient.from('registrations').update(updates).eq('id', id);
       if (error) return showToast('Action failed: ' + error.message, 'error');
       showToast(`Application ${id} marked as ${newStatus.toUpperCase()}.`, newStatus === 'approved' ? 'success' : 'info');
+      fetchAndRender();
+    }
+
+    async function approveAllPending() {
+      const pendingIds = cachedList.filter(p => (p.status || 'pending') === 'pending').map(p => p.id);
+      if (!pendingIds.length) return showToast('No pending requests to approve.', 'info');
+      if (!confirm(`Approve all ${pendingIds.length} pending student requests?`)) return;
+
+      const { error } = await supabaseClient.from('registrations').update({ status: 'approved' }).in('id', pendingIds);
+      if (error) return showToast('Bulk approve failed: ' + error.message, 'error');
+      showToast(`Approved ${pendingIds.length} applications!`, 'success');
       fetchAndRender();
     }
 
@@ -636,7 +847,7 @@
       if (!confirm(`Permanently delete registration ${id} from the database?`)) return;
       const { error } = await supabaseClient.from('registrations').delete().eq('id', id);
       if (error) return showToast('Delete failed: ' + error.message, 'error');
-      showToast(`Deleted ${id} from database.`, 'success');
+      showToast(`Deleted ${id}.`, 'success');
       fetchAndRender();
     }
 
@@ -706,8 +917,12 @@
 
     document.getElementById('searchInput').addEventListener('input', renderTable);
     document.getElementById('trackFilter').addEventListener('change', renderTable);
-    loadCountdownSetting();
+    document.getElementById('statusFilter').addEventListener('change', renderTable);
+    document.getElementById('studentSearchInput').addEventListener('input', renderStudentsTable);
+
+    loadSettings();
     loadAdminEvents();
+    loadStudentsDirectory();
     loadStaffAccounts();
     fetchAndRender();
   </script>
