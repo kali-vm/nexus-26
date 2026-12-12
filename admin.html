@@ -42,7 +42,7 @@
       background: #f8fafc; border: 1px solid rgba(15, 23, 42, 0.15);
       color: #0f172a; font-size: 16px; outline: none;
     }
-    .form-group input:focus { border-color: var(--admin-red); }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--admin-red); }
 
     /* Navbar */
     header {
@@ -74,7 +74,7 @@
       border: 1px solid #fff; border-radius: 20px; padding: 24px;
       box-shadow: var(--shadow-glass); margin-bottom: 28px;
     }
-    .event-mgr-grid { display: grid; grid-template-columns: 1fr 1.6fr; gap: 24px; align-items: start; }
+    .event-mgr-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 24px; align-items: start; }
     .event-list-item {
       display: flex; justify-content: space-between; align-items: center; gap: 12px;
       padding: 14px; border-radius: 14px; background: #f8fafc;
@@ -139,7 +139,7 @@
   </style>
 </head>
 <body>
-  <!-- Staff Authentication Overlay (Requires Unique Staff ID + Email + Password) -->
+  <!-- Staff Authentication Overlay -->
   <div class="auth-overlay" id="authOverlay">
     <div class="auth-card">
       <h2 style="margin-bottom: 4px; color: #0f172a;">Event <span style="color: var(--admin-red);">Pro</span> Staff</h2>
@@ -235,6 +235,36 @@
       </div>
     </div>
 
+    <!-- Staff / Coordinator Access Manager -->
+    <div class="section-card">
+      <h2 style="font-size: 1.3rem; margin-bottom: 4px;">Staff & Coordinator Access</h2>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 20px;">Generate unique <code>STF-XXXX</code> credentials for co-organizers or check-in volunteers.</p>
+
+      <div class="event-mgr-grid">
+        <form id="addStaffForm" style="background: #f8fafc; padding: 18px; border-radius: 16px; border: 1px solid rgba(15,23,42,0.08);">
+          <h4 style="margin-bottom: 12px;">+ Issue New Staff Unique ID</h4>
+          <div class="form-group">
+            <label>Staff / Coordinator Name</label>
+            <input type="text" id="newStaffName" placeholder="e.g. Arjun Karthik" required />
+          </div>
+          <div class="form-group">
+            <label>Staff Email</label>
+            <input type="email" id="newStaffEmail" placeholder="coord@eventpro.edu" required />
+          </div>
+          <div class="form-group">
+            <label>Initial Password</label>
+            <input type="password" id="newStaffPass" placeholder="Set temporary password" required />
+          </div>
+          <button type="submit" class="btn" style="width: 100%; justify-content: center;">Generate Staff ID</button>
+        </form>
+
+        <div>
+          <h4 style="margin-bottom: 12px;">Active Staff Accounts</h4>
+          <div id="staffAccountsList">Loading staff...</div>
+        </div>
+      </div>
+    </div>
+
     <!-- KPI Cards -->
     <div class="kpi-grid">
       <div class="kpi-card">
@@ -302,7 +332,6 @@
       document.getElementById('staffResetForm').style.display = mode === 'reset' ? 'block' : 'none';
     }
 
-    // Strict Staff Unique ID + Email + Password Login
     document.getElementById('staffLoginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const staffId = document.getElementById('staffIdInput').value.trim().toUpperCase();
@@ -326,7 +355,6 @@
       showToast('Staff access granted: ' + data[0].name, 'success');
     });
 
-    // Staff Password Reset
     document.getElementById('staffResetForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const staffId = document.getElementById('sResetId').value.trim().toUpperCase();
@@ -416,17 +444,57 @@
     });
 
     async function toggleEventStatus(id, currentActive) {
-      const { error } = await supabaseClient
-        .from('events')
-        .update({ is_active: !currentActive })
-        .eq('id', id);
-
+      const { error } = await supabaseClient.from('events').update({ is_active: !currentActive }).eq('id', id);
       if (error) return showToast('Update failed: ' + error.message, 'error');
       showToast(!currentActive ? 'Event restored to public portal.' : 'Event taken down from public portal.', 'info');
       loadAdminEvents();
     }
 
-    // --- Student Requests & Approval / Rejection ---
+    // --- Staff Account Management ---
+    async function loadStaffAccounts() {
+      const { data } = await supabaseClient.from('staff_accounts').select('staff_id, name, email').order('created_at', { ascending: true });
+      const el = document.getElementById('staffAccountsList');
+      if (!data) return;
+
+      el.innerHTML = data.map(s => `
+        <div class="event-list-item">
+          <div>
+            <div style="font-weight: 800; color: #0f172a;">
+              ${s.name}
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--admin-red); margin-left: 6px;">${s.staff_id}</span>
+            </div>
+            <div style="font-size: 0.82rem; color: var(--text-muted);">${s.email}</div>
+          </div>
+          ${s.staff_id !== 'STF-0001' ? `<button class="act-btn act-reject" onclick="removeStaff('${s.staff_id}')">Revoke</button>` : '<span class="badge-status st-approved">Master</span>'}
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('addStaffForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const staff_id = 'STF-' + Math.floor(1000 + Math.random() * 9000);
+      const payload = {
+        staff_id,
+        name: document.getElementById('newStaffName').value.trim(),
+        email: document.getElementById('newStaffEmail').value.trim().toLowerCase(),
+        password: document.getElementById('newStaffPass').value
+      };
+
+      const { error } = await supabaseClient.from('staff_accounts').insert([payload]);
+      if (error) return showToast('Error creating staff: ' + error.message, 'error');
+      e.target.reset();
+      showToast(`Created Staff ID ${staff_id} for ${payload.name}`, 'success');
+      loadStaffAccounts();
+    });
+
+    async function removeStaff(staffId) {
+      const { error } = await supabaseClient.from('staff_accounts').delete().eq('staff_id', staffId);
+      if (error) return showToast('Revoke failed: ' + error.message, 'error');
+      showToast('Revoked access for ' + staffId, 'info');
+      loadStaffAccounts();
+    }
+
+    // --- Student Requests & Realtime Stream ---
     let cachedList = [];
     let html5QrCode = null;
 
@@ -440,6 +508,16 @@
       cachedList = data || [];
       renderTable();
     }
+
+    supabaseClient
+      .channel('eventpro-admin-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'registrations' }, (payload) => {
+        if (payload.eventType === 'INSERT' && payload.new) {
+          showToast(`New request: ${payload.new.name} (${payload.new.track})`, 'info');
+        }
+        fetchAndRender();
+      })
+      .subscribe();
 
     function renderTable() {
       const query = document.getElementById('searchInput').value.toLowerCase();
@@ -574,6 +652,7 @@
     document.getElementById('searchInput').addEventListener('input', renderTable);
     document.getElementById('trackFilter').addEventListener('change', renderTable);
     loadAdminEvents();
+    loadStaffAccounts();
     fetchAndRender();
   </script>
 </body>
