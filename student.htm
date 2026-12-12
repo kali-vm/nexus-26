@@ -15,9 +15,15 @@
         radial-gradient(circle at 88% 15%, rgba(14, 165, 233, 0.22), transparent 45%),
         #f3f8fc;
     }
-    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    .live-banner {
+      display: none;
+      background: linear-gradient(135deg, #059669, #0284c7);
+      color: #fff; text-align: center; padding: 10px 16px;
+      font-size: 0.88rem; font-weight: 700;
+    }
+    .container { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
     header {
-      background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border-subtle); position: sticky; top: 0; z-index: 100;
     }
     .nav-wrap { display: flex; justify-content: space-between; align-items: center; height: 70px; }
@@ -29,22 +35,29 @@
     .btn {
       background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
       color: #fff; border: none; padding: 11px 20px; border-radius: 12px;
-      font-weight: 700; cursor: pointer; font-size: 0.92rem; text-decoration: none;
+      font-weight: 700; cursor: pointer; font-size: 0.9rem; text-decoration: none;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: 0.2s;
     }
+    .btn:hover { transform: translateY(-1px); }
     .btn-outline {
-      background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(15, 23, 42, 0.14);
+      background: rgba(255, 255, 255, 0.9); border: 1px solid rgba(15, 23, 42, 0.14);
       color: #0f172a;
     }
+    .btn-danger {
+      background: var(--admin-red-soft); border: 1px solid rgba(220, 38, 38, 0.25);
+      color: var(--admin-red);
+    }
+    .btn-danger:hover { background: var(--admin-red); color: #fff; }
 
     /* Auth Card */
     .auth-wrap { max-width: 440px; margin: 56px auto; }
     .glass-card {
-      background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(18px);
-      border: 1px solid #fff; border-radius: 24px; padding: 32px 28px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(18px);
+      border: 1px solid #fff; border-radius: 24px; padding: 30px 26px;
       box-shadow: var(--shadow-glass);
     }
-    .tabs { display: flex; gap: 8px; margin-bottom: 24px; background: #eef4f8; padding: 5px; border-radius: 12px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 22px; background: #eef4f8; padding: 5px; border-radius: 12px; }
     .tab {
       flex: 1; padding: 9px; border: none; border-radius: 9px; background: transparent;
       font-weight: 700; font-size: 0.85rem; color: var(--text-muted); cursor: pointer;
@@ -52,7 +65,7 @@
     .tab.active { background: #fff; color: #0f172a; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); }
 
     .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 700; color: #334155; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.3px; }
     .form-group input {
       width: 100%; padding: 11px 14px; border-radius: 11px;
       background: #fff; border: 1px solid rgba(15, 23, 42, 0.14);
@@ -65,24 +78,35 @@
       border-radius: 14px; padding: 16px; text-align: center; margin-bottom: 18px; display: none;
     }
     .id-banner strong {
-      display: block; font-family: 'JetBrains Mono', monospace; font-size: 1.4rem;
+      display: block; font-family: 'JetBrains Mono', monospace; font-size: 1.45rem;
       color: #047857; margin: 4px 0;
     }
 
     /* Student Dashboard */
-    .dash-wrap { padding: 40px 0 80px; display: none; }
+    .dash-wrap { padding: 36px 0 80px; display: none; }
     .profile-bar {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
     .id-chip {
       font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 700;
       background: var(--accent-blue-soft); color: var(--accent-blue);
-      padding: 5px 12px; border-radius: 99px;
+      padding: 5px 12px; border-radius: 99px; display: inline-flex; align-items: center; gap: 6px;
     }
-    .app-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .mini-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px; margin-bottom: 26px;
+    }
+    .mini-stat {
+      background: rgba(255, 255, 255, 0.85); border: 1px solid #fff;
+      padding: 16px 18px; border-radius: 16px; box-shadow: var(--shadow-glass);
+    }
+    .mini-stat span { font-size: 0.74rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted); }
+    .mini-stat strong { display: block; font-size: 1.65rem; font-weight: 800; margin-top: 2px; color: #0f172a; }
+
+    .app-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
     .status-pill {
-      display: inline-block; padding: 4px 12px; border-radius: 99px; font-size: 0.78rem; font-weight: 800;
+      display: inline-block; padding: 4px 12px; border-radius: 99px; font-size: 0.75rem; font-weight: 800;
       text-transform: uppercase;
     }
     .st-pending { background: rgba(245, 158, 11, 0.15); color: #b45309; }
@@ -91,6 +115,8 @@
   </style>
 </head>
 <body>
+  <div class="live-banner" id="liveBanner"></div>
+
   <header>
     <div class="container nav-wrap">
       <a href="index.html" class="logo">Event <span>Pro</span></a>
@@ -117,7 +143,7 @@
           <span style="font-size: 0.78rem; color: var(--text-muted);">You must enter this ID + Email + Password to log in.</span>
         </div>
 
-        <!-- Login Form (Requires Unique ID + Email + Password) -->
+        <!-- Login Form -->
         <form id="loginForm">
           <div class="form-group">
             <label>Unique Student ID</label>
@@ -178,11 +204,20 @@
     <div class="dash-wrap" id="dashSection">
       <div class="glass-card profile-bar">
         <div>
-          <span class="id-chip" id="dashStuId">STU-0000</span>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <span class="id-chip" id="dashStuId">STU-0000</span>
+            <button class="btn btn-outline" style="padding: 4px 10px; font-size: 0.76rem;" onclick="copyStudentId()">Copy ID</button>
+          </div>
           <h2 style="margin-top: 8px;" id="dashStuName">Student Name</h2>
           <p style="color: var(--text-muted); font-size: 0.9rem;" id="dashStuMeta">email • college</p>
         </div>
         <a href="index.html#tracks" class="btn">+ Register for Event</a>
+      </div>
+
+      <div class="mini-stats">
+        <div class="mini-stat"><span>Applied Events</span><strong id="stuTotalApps">0</strong></div>
+        <div class="mini-stat"><span>Approved Passes</span><strong id="stuApprovedApps" style="color: var(--accent-green);">0</strong></div>
+        <div class="mini-stat"><span>Pending Review</span><strong id="stuPendingApps" style="color: #d97706;">0</strong></div>
       </div>
 
       <h3 style="margin-bottom: 16px;">My Event Applications</h3>
@@ -195,6 +230,16 @@
   <script src="js/supabase.js"></script>
   <script src="js/toast.js"></script>
   <script>
+    async function loadBanner() {
+      const { data } = await supabaseClient.from('settings').select('banner_text').eq('id', 'main_config').single();
+      if (data && data.banner_text) {
+        const b = document.getElementById('liveBanner');
+        b.textContent = '📢 ' + data.banner_text;
+        b.style.display = 'block';
+      }
+    }
+    loadBanner();
+
     function switchAuthTab(mode, btn) {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
       btn.classList.add('active');
@@ -203,7 +248,6 @@
       document.getElementById('resetForm').style.display = mode === 'reset' ? 'block' : 'none';
     }
 
-    // Sign Up -> Generates Unique STU-XXXX ID
     document.getElementById('signupForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const student_id = 'STU-' + Math.floor(1000 + Math.random() * 9000);
@@ -226,7 +270,6 @@
       showToast('Account created! Use your Unique ID to log in.', 'success');
     });
 
-    // Strict Unique ID + Email + Password Login
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const sid = document.getElementById('loginId').value.trim().toUpperCase();
@@ -250,7 +293,6 @@
       showToast('Welcome back, ' + data[0].name + '!', 'success');
     });
 
-    // Password Reset
     document.getElementById('resetForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const sid = document.getElementById('resetId').value.trim().toUpperCase();
@@ -278,7 +320,10 @@
       switchAuthTab('login', document.querySelectorAll('.tab')[0]);
     });
 
+    let currentStudentRef = null;
+
     async function loadStudentDashboard(student) {
+      currentStudentRef = student;
       document.getElementById('authSection').style.display = 'none';
       document.getElementById('dashSection').style.display = 'block';
       document.getElementById('logoutBtn').style.display = 'inline-flex';
@@ -286,19 +331,36 @@
       document.getElementById('dashStuName').textContent = student.name;
       document.getElementById('dashStuMeta').textContent = `${student.email} • ${student.college}`;
 
+      await refreshStudentApps();
+
+      supabaseClient
+        .channel('student-live-' + student.student_id)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'registrations' }, () => {
+          refreshStudentApps();
+        })
+        .subscribe();
+    }
+
+    async function refreshStudentApps() {
+      if (!currentStudentRef) return;
       const { data: apps } = await supabaseClient
         .from('registrations')
         .select('*')
-        .or(`student_id.eq.${student.student_id},email.ilike.${student.email}`)
+        .or(`student_id.eq.${currentStudentRef.student_id},email.ilike.${currentStudentRef.email}`)
         .order('created_at', { ascending: false });
 
+      const list = apps || [];
+      document.getElementById('stuTotalApps').textContent = list.length;
+      document.getElementById('stuApprovedApps').textContent = list.filter(a => a.status === 'approved').length;
+      document.getElementById('stuPendingApps').textContent = list.filter(a => (a.status || 'pending') === 'pending').length;
+
       const grid = document.getElementById('myAppsGrid');
-      if (!apps || apps.length === 0) {
-        grid.innerHTML = `<div class="glass-card">No event registrations yet. Click <strong>+ Register for Event</strong> above!</div>`;
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="glass-card" style="grid-column: 1/-1;">No event registrations yet. Click <strong>+ Register for Event</strong> above to join an active hackathon!</div>`;
         return;
       }
 
-      grid.innerHTML = apps.map(app => {
+      grid.innerHTML = list.map(app => {
         const st = app.status || 'pending';
         return `
           <div class="glass-card">
@@ -308,19 +370,42 @@
             </div>
             <h3 style="margin-bottom: 6px;">${app.track}</h3>
             <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">
-              ${st === 'approved' ? 'Approved by staff! Your QR entry pass is active.' :
+              ${st === 'approved' ? (app.checked_in ? 'Venue attendance verified! Certificate unlocked.' : 'Approved by staff! Your QR entry pass is active.') :
                 st === 'rejected' ? 'Application was declined by the organizing committee.' :
                 'Awaiting organizer approval before QR pass activation.'}
             </p>
-            ${st === 'approved' ? `<button class="btn" style="width: 100%;" onclick='openPass(${JSON.stringify(app)})'>Open QR Entry Pass →</button>` : ''}
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              ${st === 'approved' ? `<button class="btn" style="flex: 1;" onclick='openPass(${JSON.stringify(app)})'>Open QR Pass →</button>` : ''}
+              ${app.checked_in ? `<button class="btn btn-outline" style="flex: 1;" onclick='openCert(${JSON.stringify(app)})'>🎓 Certificate</button>` : ''}
+              ${st === 'pending' ? `<button class="btn btn-danger" style="width: 100%;" onclick="withdrawApplication('${app.id}', '${app.track}')">Withdraw Request</button>` : ''}
+            </div>
           </div>
         `;
       }).join('');
     }
 
+    async function withdrawApplication(regId, trackName) {
+      if (!confirm(`Withdraw your pending registration for ${trackName}?`)) return;
+      const { error } = await supabaseClient.from('registrations').delete().eq('id', regId);
+      if (error) return showToast('Could not withdraw: ' + error.message, 'error');
+      showToast('Registration withdrawn.', 'info');
+      refreshStudentApps();
+    }
+
+    function copyStudentId() {
+      if (!currentStudentRef) return;
+      navigator.clipboard.writeText(currentStudentRef.student_id);
+      showToast('Copied ' + currentStudentRef.student_id + ' to clipboard!', 'success');
+    }
+
     function openPass(app) {
       localStorage.setItem('eventpro_active_ticket', JSON.stringify(app));
       window.location.href = 'pass.html';
+    }
+
+    function openCert(app) {
+      localStorage.setItem('eventpro_cert_user', JSON.stringify(app));
+      window.open('certificate.html', '_blank');
     }
 
     function logoutStudent() {
