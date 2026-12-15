@@ -257,7 +257,7 @@
         Events, Prizes & Timer
       </button>
       <button class="ws-tab" onclick="switchWorkspace('wsStudents', this)">
-        Registered Students <span class="tab-badge" id="studentsTabBadge" style="background: var(--accent-blue-soft); color: var(--accent-blue);">0</span>
+        Student Register Whitelist <span class="tab-badge" id="studentsTabBadge" style="background: var(--accent-blue-soft); color: var(--accent-blue);">0</span>
       </button>
       <button class="ws-tab" onclick="switchWorkspace('wsStaff', this)">
         Staff & Broadcasts
@@ -290,7 +290,7 @@
 
       <!-- Filter & Bulk Action Toolbar -->
       <div class="controls">
-        <input type="text" id="searchInput" placeholder="Search by Name, Student ID (STU-...), Pass ID, or College..." />
+        <input type="text" id="searchInput" placeholder="Search by Name, Register No, Pass ID, or College..." />
         <select id="trackFilter"><option value="ALL">All Events</option></select>
         <select id="statusFilter">
           <option value="ALL">All Statuses</option>
@@ -305,7 +305,7 @@
         <table>
           <thead>
             <tr>
-              <th>Pass / Student ID</th>
+              <th>Pass / Register No</th>
               <th>Participant</th>
               <th>Event</th>
               <th>Approval</th>
@@ -423,33 +423,71 @@
       </div>
     </section>
 
-    <!-- TAB 3: REGISTERED STUDENTS DIRECTORY -->
+    <!-- TAB 3: STUDENT REGISTER WHITELIST -->
     <section id="wsStudents" class="ws-panel">
       <div class="section-card">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
-          <div>
-            <h3 style="margin-bottom: 2px;">Student Accounts Directory</h3>
-            <p style="color: var(--text-muted); font-size: 0.88rem;">All registered student accounts and their Unique Login IDs.</p>
-          </div>
-          <input type="text" id="studentSearchInput" placeholder="Search students by ID, Name, Email, or College..." style="padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(15,23,42,0.14); min-width: 260px;" />
-        </div>
+        <h3 style="margin-bottom: 4px;">Authorize Student Register Numbers</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 20px;">
+          Only Student Register Numbers added here can activate an account and log in on <code>student.html</code>.
+        </p>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Student Unique ID</th>
-                <th>Full Name</th>
-                <th>Email</th>
-                <th>College</th>
-                <th>Joined</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="studentsDirectoryTable">
-              <tr><td colspan="6" style="text-align: center; padding: 28px; color: var(--text-muted);">Loading student directory...</td></tr>
-            </tbody>
-          </table>
+        <div class="split-grid">
+          <div style="display: grid; gap: 16px;">
+            <!-- Add Single Student Register Number -->
+            <form id="addStudentRegForm" style="background: #f8fafc; padding: 18px; border-radius: 16px; border: 1px solid rgba(15,23,42,0.08);">
+              <h4 style="margin-bottom: 12px;">+ Add Single Student Register No</h4>
+              <div class="form-group">
+                <label>Student Register Number (Unique Login ID)</label>
+                <input type="text" id="newStuRegNo" placeholder="e.g. 2503617824421305" required />
+              </div>
+              <div class="form-group">
+                <label>Student Full Name</label>
+                <input type="text" id="newStuName" placeholder="e.g. Madhava R" required />
+              </div>
+              <div class="form-group">
+                <label>College / Department</label>
+                <input type="text" id="newStuCollege" placeholder="e.g. II AIML B" required />
+              </div>
+              <button type="submit" class="btn" style="width: 100%; justify-content: center;">Add Register No to Database</button>
+            </form>
+
+            <!-- Bulk Add Register Numbers -->
+            <form id="bulkStudentRegForm" style="background: #f8fafc; padding: 18px; border-radius: 16px; border: 1px solid rgba(15,23,42,0.08);">
+              <h4 style="margin-bottom: 8px;">⚡ Bulk Add Register Numbers</h4>
+              <div class="form-group">
+                <label>Default College / Dept</label>
+                <input type="text" id="bulkStuCollege" placeholder="e.g. II AIML B" required />
+              </div>
+              <div class="form-group">
+                <label>Register Numbers (One per line or comma-separated)</label>
+                <textarea id="bulkRegList" rows="3" placeholder="2503617824421305&#10;2503617824421306&#10;2503617824421307" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-outline" style="width: 100%; justify-content: center;">Bulk Import Register Numbers</button>
+            </form>
+          </div>
+
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+              <h4>Authorized Register Numbers</h4>
+              <input type="text" id="studentSearchInput" placeholder="Search Reg No, Name, Email..." style="padding: 8px 12px; border-radius: 9px; border: 1px solid rgba(15,23,42,0.14); min-width: 210px;" />
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Register No</th>
+                    <th>Student Details</th>
+                    <th>Account Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsDirectoryTable">
+                  <tr><td colspan="4" style="text-align: center; padding: 28px; color: var(--text-muted);">Loading register numbers...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -618,7 +656,7 @@
       };
 
       const { error } = await supabaseClient.from('settings').upsert(updates);
-      if (error) return showToast('Save failed (run the SQL update first): ' + error.message, 'error');
+      if (error) return showToast('Save failed: ' + error.message, 'error');
       showToast('Winning prizes updated live on public portal!', 'success');
     });
 
@@ -721,7 +759,7 @@
       loadAdminEvents();
     }
 
-    // --- Student Directory ---
+    // --- Student Register Number Whitelist Management ---
     let cachedStudents = [];
     async function loadStudentsDirectory() {
       const { data } = await supabaseClient.from('student_accounts').select('*').order('created_at', { ascending: false });
@@ -729,6 +767,49 @@
       document.getElementById('studentsTabBadge').textContent = cachedStudents.length;
       renderStudentsTable();
     }
+
+    document.getElementById('addStudentRegForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const regNo = document.getElementById('newStuRegNo').value.trim().toUpperCase();
+      const payload = {
+        student_id: regNo,
+        name: document.getElementById('newStuName').value.trim(),
+        college: document.getElementById('newStuCollege').value.trim(),
+        email: `${regNo.toLowerCase()}@pending.local`,
+        password: '',
+        is_registered: false
+      };
+
+      const { error } = await supabaseClient.from('student_accounts').insert([payload]);
+      if (error) return showToast('Could not add Register No (may already exist): ' + error.message, 'error');
+      e.target.reset();
+      showToast(`Register No ${regNo} added to database!`, 'success');
+      loadStudentsDirectory();
+    });
+
+    document.getElementById('bulkStudentRegForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const college = document.getElementById('bulkStuCollege').value.trim();
+      const raw = document.getElementById('bulkRegList').value;
+      const regNos = [...new Set(raw.split(/[\n,]+/).map(s => s.trim().toUpperCase()).filter(Boolean))];
+
+      if (!regNos.length) return showToast('Enter at least one register number.', 'info');
+
+      const rows = regNos.map(regNo => ({
+        student_id: regNo,
+        name: `Student (${regNo})`,
+        college,
+        email: `${regNo.toLowerCase()}@pending.local`,
+        password: '',
+        is_registered: false
+      }));
+
+      const { error } = await supabaseClient.from('student_accounts').upsert(rows, { onConflict: 'student_id', ignoreDuplicates: true });
+      if (error) return showToast('Bulk import failed: ' + error.message, 'error');
+      e.target.reset();
+      showToast(`Imported ${regNos.length} register number(s)!`, 'success');
+      loadStudentsDirectory();
+    });
 
     function renderStudentsTable() {
       const q = document.getElementById('studentSearchInput').value.toLowerCase();
@@ -740,26 +821,34 @@
       );
       const tbody = document.getElementById('studentsDirectoryTable');
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 28px; color: var(--text-muted);">No matching students.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; padding: 28px; color: var(--text-muted);">No matching register numbers.</td></tr>`;
         return;
       }
-      tbody.innerHTML = filtered.map(s => `
-        <tr>
-          <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--accent-blue);">${s.student_id}</td>
-          <td style="font-weight: 700;">${s.name}</td>
-          <td>${s.email}</td>
-          <td>${s.college}</td>
-          <td style="color: var(--text-muted); font-size: 0.82rem;">${new Date(s.created_at).toLocaleDateString()}</td>
-          <td><button class="act-btn act-delete" onclick="deleteStudentAccount('${s.student_id}')">Remove</button></td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = filtered.map(s => {
+        const active = s.is_registered;
+        return `
+          <tr>
+            <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--accent-blue);">${s.student_id}</td>
+            <td>
+              <div style="font-weight: 700;">${s.name}</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);">${s.college}${active ? ' • ' + s.email : ''}</div>
+            </td>
+            <td>
+              <span class="badge-status ${active ? 'st-approved' : 'st-pending'}">
+                ${active ? 'Activated' : 'Awaiting Student Setup'}
+              </span>
+            </td>
+            <td><button class="act-btn act-delete" onclick="deleteStudentAccount('${s.student_id}')">Remove</button></td>
+          </tr>
+        `;
+      }).join('');
     }
 
     async function deleteStudentAccount(studentId) {
-      if (!confirm(`Remove student account ${studentId}?`)) return;
+      if (!confirm(`Remove register number ${studentId} from the database?`)) return;
       const { error } = await supabaseClient.from('student_accounts').delete().eq('student_id', studentId);
       if (error) return showToast('Failed: ' + error.message, 'error');
-      showToast(`Removed student ${studentId}.`, 'info');
+      showToast(`Removed ${studentId}.`, 'info');
       loadStudentsDirectory();
     }
 
@@ -991,7 +1080,7 @@
 
     function exportCSV() {
       if (!cachedList.length) return showToast('No records to export.', 'info');
-      const headers = ['Pass ID,Student ID,Name,Email,College,Event,Status,Checked In'];
+      const headers = ['Pass ID,Register No,Name,Email,College,Event,Status,Checked In'];
       const rows = cachedList.map(p => `${p.id},${p.student_id || ''},"${p.name}",${p.email},"${p.college}","${p.track}",${p.status || 'pending'},${p.checked_in}`);
       const blob = new Blob([headers.concat(rows).join('\n')], { type: 'text/csv' });
       const a = document.createElement('a');
