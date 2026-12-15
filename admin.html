@@ -199,11 +199,11 @@
       <form id="staffLoginForm">
         <div class="form-group">
           <label>Unique Staff ID</label>
-          <input type="text" id="staffIdInput" placeholder="e.g. STF-0001" required />
+          <input type="text" id="staffIdInput" placeholder="e.g. S1" required />
         </div>
         <div class="form-group">
           <label>Staff Email</label>
-          <input type="email" id="staffEmailInput" placeholder="admin@eventpro.edu" required />
+          <input type="email" id="staffEmailInput" placeholder="mxdhxvx@gmail.com" required />
         </div>
         <div class="form-group">
           <label>Password</label>
@@ -215,11 +215,11 @@
       <form id="staffResetForm" style="display: none;">
         <div class="form-group">
           <label>Unique Staff ID</label>
-          <input type="text" id="sResetId" placeholder="STF-0001" required />
+          <input type="text" id="sResetId" placeholder="S1" required />
         </div>
         <div class="form-group">
           <label>Staff Email</label>
-          <input type="email" id="sResetEmail" placeholder="admin@eventpro.edu" required />
+          <input type="email" id="sResetEmail" placeholder="mxdhxvx@gmail.com" required />
         </div>
         <div class="form-group">
           <label>New Password</label>
@@ -433,7 +433,6 @@
 
         <div class="split-grid">
           <div style="display: grid; gap: 16px;">
-            <!-- Add Single Student Register Number -->
             <form id="addStudentRegForm" style="background: #f8fafc; padding: 18px; border-radius: 16px; border: 1px solid rgba(15,23,42,0.08);">
               <h4 style="margin-bottom: 12px;">+ Add Single Student Register No</h4>
               <div class="form-group">
@@ -451,7 +450,6 @@
               <button type="submit" class="btn" style="width: 100%; justify-content: center;">Add Register No to Database</button>
             </form>
 
-            <!-- Bulk Add Register Numbers -->
             <form id="bulkStudentRegForm" style="background: #f8fafc; padding: 18px; border-radius: 16px; border: 1px solid rgba(15,23,42,0.08);">
               <h4 style="margin-bottom: 8px;">⚡ Bulk Add Register Numbers</h4>
               <div class="form-group">
@@ -867,7 +865,7 @@
             </div>
             <div style="font-size: 0.82rem; color: var(--text-muted);">${s.email}</div>
           </div>
-          ${s.staff_id !== 'STF-0001' ? `<button class="act-btn act-reject" onclick="removeStaff('${s.staff_id}')">Revoke</button>` : '<span class="badge-status st-approved">Master</span>'}
+          ${s.staff_id !== 'S1' ? `<button class="act-btn act-reject" onclick="removeStaff('${s.staff_id}')">Revoke</button>` : '<span class="badge-status st-approved">Master</span>'}
         </div>
       `).join('');
     }
