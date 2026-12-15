@@ -3,11 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Event Pro | Hackathon & Symposium Management Portal</title>
-  <meta name="description" content="Event Pro — Collegiate hackathon & symposium management portal with unique ID login, live event tracking, and QR entry passes." />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Event Pro | Hackathon & Symposium Portal" />
-  <meta property="og:description" content="Compete across live hackathons and coding sprints with instant verified QR passes." />
+  <title>Event Pro | Inter-College Hackathon & Symposium Portal</title>
+  <meta name="description" content="Event Pro — Inter-college hackathon & symposium portal with live seat tracking, custom prize pools, and login-protected schedules." />
   <meta name="theme-color" content="#059669" />
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%25' stop-color='%23059669'/><stop offset='100%25' stop-color='%230284c7'/></linearGradient></defs><rect width='64' height='64' rx='16' fill='url(%23g)'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='28'>EP</text></svg>" />
@@ -31,14 +28,14 @@
     }
 
     .container { max-width: var(--container-max); margin: 0 auto; padding: 0 20px; }
-    .section-pad { padding: 84px 0; }
-    .section-head { text-align: center; max-width: 640px; margin: 0 auto 48px; }
-    .section-head h2 { font-size: clamp(1.85rem, 4vw, 2.6rem); font-weight: 800; margin-bottom: 12px; letter-spacing: -0.7px; color: #0f172a; }
+    .section-pad { padding: 76px 0; }
+    .section-head { text-align: center; max-width: 660px; margin: 0 auto 44px; }
+    .section-head h2 { font-size: clamp(1.85rem, 4vw, 2.5rem); font-weight: 800; margin-bottom: 10px; letter-spacing: -0.7px; color: #0f172a; }
     .section-head p { color: var(--text-muted); font-size: 1rem; }
 
     header {
       position: sticky; top: 0; z-index: 100;
-      background: rgba(255, 255, 255, 0.76); backdrop-filter: blur(18px);
+      background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(18px);
       border-bottom: 1px solid rgba(15, 23, 42, 0.08);
     }
     .nav-wrap { display: flex; justify-content: space-between; align-items: center; height: 72px; }
@@ -76,377 +73,20 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 8px;
       font-size: 0.94rem; box-shadow: 0 10px 24px -4px rgba(2, 132, 199, 0.35);
     }
-    .btn:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -4px rgba(5, 150, 105, 0.42); }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 28px -4px rgba(5, 150, 105, 0.42); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-ghost {
-      background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(12px);
+      background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px);
       border: 1px solid rgba(2, 132, 199, 0.25);
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05); color: #0f172a;
     }
 
-    .hero { padding: 80px 0 56px; text-align: center; }
+    .hero { padding: 76px 0 48px; text-align: center; }
     .badge {
       display: inline-flex; align-items: center; gap: 8px;
       padding: 7px 16px; border-radius: 99px;
       background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px);
       border: 1px solid rgba(5, 150, 105, 0.28);
-      color: #065f46; font-size: 0.82rem; font-weight: 700; margin-bottom: 24px;
+      color: #065f46; font-size: 0.82rem; font-weight: 700; margin-bottom: 22px;
     }
-    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22); }
-    .hero h1 { font-size: clamp(2.4rem, 6vw, 4.4rem); font-weight: 800; line-height: 1.1; margin-bottom: 20px; letter-spacing: -1.4px; color: #0f172a; }
-    .hero h1 span {
-      background: linear-gradient(135deg, #059669 10%, #0284c7 90%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .hero p { color: var(--text-muted); max-width: 630px; margin: 0 auto 34px; font-size: clamp(1rem, 2.5vw, 1.14rem); }
-    .hero-cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 46px; }
-
-    .countdown-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
-      max-width: 440px; margin: 0 auto;
-      background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      padding: 18px; border-radius: 20px; box-shadow: var(--shadow-glass);
-    }
-    .cd-box { background: rgba(240, 249, 255, 0.75); border: 1px solid rgba(2, 132, 199, 0.14); border-radius: 12px; padding: 10px 4px; text-align: center; }
-    .cd-num { font-family: 'JetBrains Mono', monospace; font-size: clamp(1.35rem, 4vw, 1.8rem); font-weight: 700; color: #0284c7; }
-    .cd-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); font-weight: 700; }
-
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; }
-    .card {
-      background: rgba(255, 255, 255, 0.76); backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      padding: 30px; border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-glass); transition: 0.3s ease;
-    }
-    .card:hover { transform: translateY(-5px); background: rgba(255, 255, 255, 0.94); border-color: rgba(2, 132, 199, 0.35); }
-    .card.green-tint { background: linear-gradient(160deg, rgba(255, 255, 255, 0.85), rgba(236, 253, 245, 0.78)); border-color: rgba(16, 185, 129, 0.25); }
-    .card.blue-tint { background: linear-gradient(160deg, rgba(255, 255, 255, 0.85), rgba(240, 249, 255, 0.82)); border-color: rgba(14, 165, 233, 0.25); }
-    .track-pill { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; font-weight: 700; padding: 4px 10px; border-radius: 99px; margin-bottom: 14px; }
-    .pill-green { background: var(--accent-green-soft); color: #047857; }
-    .pill-blue { background: var(--accent-blue-soft); color: #0369a1; }
-    .card h3 { margin-bottom: 10px; font-size: 1.28rem; color: #0f172a; }
-    .card p { color: var(--text-muted); font-size: 0.94rem; }
-
-    .prize-card { text-align: center; padding: 34px 24px; }
-    .prize-card.featured {
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.94), rgba(236, 253, 245, 0.88), rgba(224, 242, 254, 0.88));
-      border: 1.5px solid rgba(5, 150, 105, 0.45); transform: scale(1.03);
-    }
-    .prize-tier { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 800; margin-bottom: 8px; color: var(--accent-blue); }
-    .prize-card.featured .prize-tier { color: var(--accent-green); }
-    .prize-amount { font-size: clamp(2.1rem, 5vw, 2.6rem); font-weight: 800; margin-bottom: 12px; color: #0f172a; }
-    .prize-perks { list-style: none; color: var(--text-muted); font-size: 0.92rem; margin-top: 14px; display: grid; gap: 9px; font-weight: 500; }
-
-    .tab-bar { display: flex; justify-content: center; gap: 10px; margin-bottom: 32px; flex-wrap: wrap; }
-    .tab-btn {
-      background: rgba(255, 255, 255, 0.75); border: 1px solid var(--border-subtle); color: var(--text-muted);
-      padding: 10px 22px; border-radius: 99px; font-weight: 700; cursor: pointer; font-size: 0.9rem;
-    }
-    .tab-btn.active { background: linear-gradient(135deg, var(--accent-green), var(--accent-blue)); color: #fff; border-color: transparent; }
-    .schedule-panel { display: none; max-width: 780px; margin: 0 auto; }
-    .schedule-panel.active { display: grid; gap: 14px; }
-    .timeline-item {
-      display: grid; grid-template-columns: 130px 1fr; gap: 16px; align-items: center;
-      background: rgba(255, 255, 255, 0.78); border: 1px solid rgba(255, 255, 255, 0.95);
-      padding: 20px 22px; border-radius: 18px; box-shadow: var(--shadow-glass);
-    }
-    .time-tag { font-family: 'JetBrains Mono', monospace; color: var(--accent-green); background: var(--accent-green-soft); padding: 6px 10px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; text-align: center; }
-
-    footer { background: rgba(255, 255, 255, 0.65); border-top: 1px solid var(--border-subtle); padding: 32px 20px; text-align: center; color: var(--text-muted); font-size: 0.88rem; }
-
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(10px); display: none; place-items: center;
-      z-index: 200; padding: 16px; overflow-y: auto;
-    }
-    .modal-overlay.active { display: grid; }
-    .modal-box {
-      background: rgba(255, 255, 255, 0.95); border: 1px solid #fff;
-      box-shadow: 0 28px 60px rgba(15, 23, 42, 0.2);
-      border-radius: 24px; width: 100%; max-width: 450px; padding: 30px 26px; position: relative;
-    }
-    .modal-close {
-      position: absolute; top: 16px; right: 18px; background: rgba(15, 23, 42, 0.06);
-      border: none; color: var(--text-muted); width: 32px; height: 32px; border-radius: 50%;
-      font-size: 1.25rem; cursor: pointer; display: grid; place-items: center;
-    }
-    .form-group { margin-bottom: 14px; text-align: left; }
-    .form-group label { display: block; font-size: 0.84rem; font-weight: 600; color: #334155; margin-bottom: 6px; }
-    .form-group input, .form-group select {
-      width: 100%; padding: 12px 14px; border-radius: 12px;
-      background: #f8fafc; border: 1px solid rgba(15, 23, 42, 0.14);
-      color: #0f172a; font-size: 16px; outline: none;
-    }
-    .seat-box {
-      background: #f0f9ff; border: 1px solid rgba(2, 132, 199, 0.2);
-      padding: 10px 14px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 14px;
-    }
-
-    @media (max-width: 820px) {
-      .nav-links { display: none; }
-      .menu-toggle { display: grid; }
-    }
-    @media (max-width: 640px) {
-      .section-pad { padding: 60px 0; }
-      .hero { padding: 56px 0 44px; }
-      .hero-cta .btn { width: 100%; }
-      .timeline-item { grid-template-columns: 1fr; gap: 8px; }
-      .prize-card.featured { transform: none; }
-    }
-  </style>
-</head>
-<body>
-  <div class="live-banner" id="liveBanner"></div>
-
-  <header>
-    <div class="container nav-wrap">
-      <a href="index.html" class="logo">Event <span>Pro</span></a>
-      <ul class="nav-links">
-        <li><a href="#tracks">Active Events</a></li>
-        <li><a href="#prizes">Prizes</a></li>
-        <li><a href="#schedule">Schedule</a></li>
-        <li><a href="pass.html">My Pass</a></li>
-        <li><a href="admin.html">Staff Login</a></li>
-      </ul>
-      <div class="nav-right">
-        <a href="student.html" class="btn">Student Login</a>
-        <button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
-      </div>
-    </div>
-    <nav class="mobile-drawer" id="mobileDrawer">
-      <a href="#tracks" onclick="closeDrawer()">Active Events</a>
-      <a href="#prizes" onclick="closeDrawer()">Prizes</a>
-      <a href="#schedule" onclick="closeDrawer()">Schedule</a>
-      <a href="student.html">Student Login / Sign Up</a>
-      <a href="pass.html">My QR Pass</a>
-      <a href="admin.html">Staff / Admin Login</a>
-    </nav>
-  </header>
-
-  <main>
-    <section class="hero container">
-      <div class="badge"><span class="pulse-dot"></span> Event Pro • Live Arena</div>
-      <h1>Code. Innovate.<br/><span>Dominate the Arena.</span></h1>
-      <p>Log in with your Unique Student ID to explore active hackathons, check real-time seat availability per event, and claim verified QR entry passes.</p>
-      
-      <div class="hero-cta">
-        <a href="student.html" class="btn">Student Login / Get ID →</a>
-        <a href="#tracks" class="btn btn-ghost">Browse Active Events</a>
-      </div>
-
-      <div class="countdown-grid">
-        <div class="cd-box"><div class="cd-num" id="cdDays">00</div><div class="cd-label">Days</div></div>
-        <div class="cd-box"><div class="cd-num" id="cdHours">00</div><div class="cd-label">Hours</div></div>
-        <div class="cd-box"><div class="cd-num" id="cdMins">00</div><div class="cd-label">Mins</div></div>
-        <div class="cd-box"><div class="cd-num" id="cdSecs">00</div><div class="cd-label">Secs</div></div>
-      </div>
-    </section>
-
-    <section id="tracks" class="section-pad container">
-      <div class="section-head">
-        <h2>Active Events & Hackathons</h2>
-        <p>Select an event below to view real-time seat availability and submit your registration request.</p>
-      </div>
-      <div class="grid-3" id="tracksGrid">
-        <div class="card" style="grid-column: 1/-1; text-align: center; color: var(--text-muted);">Loading live events...</div>
-      </div>
-    </section>
-
-    <section id="prizes" class="section-pad container">
-      <div class="section-head">
-        <h2 id="prizeTotalHeading">₹1,00,000 Prize Pool</h2>
-        <p>Cash rewards, direct internship interviews, and cloud developer perks for top-performing teams.</p>
-      </div>
-      <div class="grid-3">
-        <div class="card prize-card blue-tint">
-          <div class="prize-tier">Runner Up • 2nd Place</div>
-          <div class="prize-amount" id="prize2ndVal">₹30,000</div>
-          <ul class="prize-perks" id="perks2ndList">
-            <li>Cash Prize + Silver Trophy</li>
-            <li>$250 Cloud Hosting Credits</li>
-            <li>Merit Certificate & Swag Kit</li>
-          </ul>
-        </div>
-        <div class="card prize-card featured">
-          <div class="prize-tier">Grand Champion • 1st Place</div>
-          <div class="prize-amount" id="prize1stVal">₹50,000</div>
-          <ul class="prize-perks" id="perks1stList">
-            <li>Cash Prize + Champion Trophy</li>
-            <li>Fast-Track Tech Internship Interviews</li>
-            <li>$500 Cloud Credits & Pro Swag</li>
-          </ul>
-        </div>
-        <div class="card prize-card blue-tint">
-          <div class="prize-tier">Second Runner Up • 3rd</div>
-          <div class="prize-amount" id="prize3rdVal">₹20,000</div>
-          <ul class="prize-perks" id="perks3rdList">
-            <li>Cash Prize + Bronze Trophy</li>
-            <li>$100 Cloud Hosting Credits</li>
-            <li>Merit Certificate & Swag Kit</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <section id="schedule" class="section-pad container">
-      <div class="section-head">
-        <h2>Event Schedule</h2>
-        <p>Switch between Day 1 and Day 2 to plan your buildathon and presentation slots.</p>
-      </div>
-
-      <div class="tab-bar">
-        <button class="tab-btn active" onclick="switchDay('day1', this)">Day 01 • Kickoff</button>
-        <button class="tab-btn" onclick="switchDay('day2', this)">Day 02 • Finals</button>
-      </div>
-
-      <div id="day1" class="schedule-panel active">
-        <div class="timeline-item">
-          <div class="time-tag">08:30 AM</div>
-          <div><h4>QR Pass Check-In & Breakfast</h4><p>Scan your approved Event Pro QR pass at the main desk.</p></div>
-        </div>
-        <div class="timeline-item">
-          <div class="time-tag">10:00 AM</div>
-          <div><h4>Opening Keynote & Problem Statements</h4><p>Official kickoff and release of hackathon problem tracks.</p></div>
-        </div>
-        <div class="timeline-item">
-          <div class="time-tag">11:30 AM</div>
-          <div><h4>Hacking Begins + Paper Presentations</h4><p>24-hour build timer starts across all active arenas.</p></div>
-        </div>
-      </div>
-
-      <div id="day2" class="schedule-panel">
-        <div class="timeline-item">
-          <div class="time-tag">09:00 AM</div>
-          <div><h4>Code Sprint Championship</h4><p>90-minute algorithmic battle across C, Java, and Python.</p></div>
-        </div>
-        <div class="timeline-item">
-          <div class="time-tag">02:00 PM</div>
-          <div><h4>Top 10 Live Stage Demos</h4><p>Finalists pitch working prototypes live to the judging panel.</p></div>
-        </div>
-        <div class="timeline-item">
-          <div class="time-tag">04:30 PM</div>
-          <div><h4>Awards Ceremony & Instant Certificates</h4><p>Winners announced and digital certificates unlocked.</p></div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container">
-      <p>Event Pro — Collegiate Hackathon & Symposium Management Platform</p>
-    </div>
-  </footer>
-
-  <!-- Registration Modal -->
-  <div class="modal-overlay" id="regModal">
-    <div class="modal-box">
-      <button class="modal-close" id="closeModal">&times;</button>
-      <h2 style="margin-bottom: 4px; color: #0f172a;">Event Registration</h2>
-      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">Select an event to check remaining seat capacity.</p>
-      
-      <form id="regForm">
-        <div class="form-group">
-          <label for="track">Select Active Event</label>
-          <select id="track" required></select>
-        </div>
-        <div class="seat-box" id="eventSeatStatus">Select an event to view seats...</div>
-        <div class="form-group">
-          <label for="fullName">Full Name</label>
-          <input type="text" id="fullName" readonly />
-        </div>
-        <div class="form-group">
-          <label for="email">Student Email</label>
-          <input type="email" id="email" readonly />
-        </div>
-        <div class="form-group">
-          <label for="college">College / Institution</label>
-          <input type="text" id="college" readonly />
-        </div>
-        <button type="submit" class="btn" style="width: 100%; margin-top: 8px;">Submit Registration Request →</button>
-      </form>
-    </div>
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase.js"></script>
-  <script src="js/toast.js"></script>
-  <script src="js/app.js"></script>
-  <script>
-    const menuToggle = document.getElementById('menuToggle');
-    const mobileDrawer = document.getElementById('mobileDrawer');
-    menuToggle.addEventListener('click', () => {
-      mobileDrawer.classList.toggle('open');
-      menuToggle.textContent = mobileDrawer.classList.contains('open') ? '✕' : '☰';
-    });
-    function closeDrawer() {
-      mobileDrawer.classList.remove('open');
-      menuToggle.textContent = '☰';
-    }
-
-    let targetTimestamp = null;
-
-    function renderPerksList(elementId, csvText) {
-      if (!csvText) return;
-      const items = csvText.split(',').map(s => s.trim()).filter(Boolean);
-      if (items.length) {
-        document.getElementById(elementId).innerHTML = items.map(item => `<li>${item}</li>`).join('');
-      }
-    }
-
-    async function initSiteSettings() {
-      const { data } = await supabaseClient
-        .from('settings')
-        .select('*')
-        .eq('id', 'main_config')
-        .single();
-
-      if (data) {
-        if (data.banner_text) {
-          const banner = document.getElementById('liveBanner');
-          banner.textContent = '📢 ' + data.banner_text;
-          banner.style.display = 'block';
-        }
-        if (data.prize_total) document.getElementById('prizeTotalHeading').textContent = data.prize_total;
-        if (data.prize_1st) document.getElementById('prize1stVal').textContent = data.prize_1st;
-        if (data.prize_2nd) document.getElementById('prize2ndVal').textContent = data.prize_2nd;
-        if (data.prize_3rd) document.getElementById('prize3rdVal').textContent = data.prize_3rd;
-        if (data.perks_1st) renderPerksList('perks1stList', data.perks_1st);
-        if (data.perks_2nd) renderPerksList('perks2ndList', data.perks_2nd);
-        if (data.perks_3rd) renderPerksList('perks3rdList', data.perks_3rd);
-      }
-
-      if (data && data.countdown_target) {
-        targetTimestamp = new Date(data.countdown_target).getTime();
-      } else {
-        targetTimestamp = Date.now() + 14 * 86400000;
-      }
-      updateCountdown();
-      setInterval(updateCountdown, 1000);
-    }
-
-    function updateCountdown() {
-      if (!targetTimestamp) return;
-      const diff = targetTimestamp - Date.now();
-      if (diff <= 0) {
-        document.getElementById('cdDays').textContent = '00';
-        document.getElementById('cdHours').textContent = '00';
-        document.getElementById('cdMins').textContent = '00';
-        document.getElementById('cdSecs').textContent = '00';
-        return;
-      }
-      document.getElementById('cdDays').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
-      document.getElementById('cdHours').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
-      document.getElementById('cdMins').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
-      document.getElementById('cdSecs').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
-    }
-    initSiteSettings();
-
-    function switchDay(dayId, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.schedule-panel').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById(dayId).classList.add('active');
-    }
-  </script>
-</body>
-</html>
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 4px rgba(
